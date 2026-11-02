@@ -1,17 +1,145 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------- Design tokens (Tailwind v4: every token becomes a utility, e.g. bg-stone, font-pixel) ---------- */
+@theme {
+  --color-ink: #1d1d1d;
+  --color-panel: #c6c6c6;
+  --color-panel-light: #ffffff;
+  --color-panel-shadow: #555555;
+  --color-stone: #7f7f7f;
+  --color-stone-light: #a8a8a8;
+  --color-stone-dark: #4a4a4a;
+  --color-dirt: #8b5e3c;
+  --color-dirt-dark: #5c3d26;
+  --color-grass: #5ea83a;
+  --color-grass-dark: #3d7a24;
+  --color-planks: #b48a52;
+  --color-planks-dark: #7d5e34;
+  --color-obsidian: #1c1427;
+  --color-obsidian-light: #3b2a54;
+  --color-gold: #f5c542;
+  --color-gold-dark: #a87908;
+  --color-redstone: #d23c3c;
+  --color-redstone-dark: #8e1f1f;
+  --color-diamond: #5ce1e6;
+  --color-xp: #80ff20;
+  --color-xp-dark: #3c8f10;
+  --color-sky: #8ec5ff;
+
+  --shadow-pixel: 4px 4px 0 0 rgb(0 0 0 / 0.45);
+  --text-shadow-pixel: 2px 2px 0 rgb(0 0 0 / 0.6);
+
+  --animate-heart-shake: heart-shake 0.4s steps(4) 1;
+  --animate-block-bounce: block-bounce 0.9s steps(3) infinite;
+  --animate-row-flash: row-flash 1.2s ease-out 1;
+
+  @keyframes heart-shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-3px);
+    }
+    75% {
+      transform: translateX(3px);
+    }
+  }
+  @keyframes block-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes row-flash {
+    0% {
+      background-color: rgb(245 197 66 / 0.55);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
 }
 
+/* Fonts come from next/font CSS variables set on <html> (src/lib/fonts.ts). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-pixel: var(--font-press-start), ui-monospace, monospace;
+  --font-ui: var(--font-silkscreen), ui-monospace, monospace;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-dirt-dark font-ui text-white;
+    background-image:
+      linear-gradient(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.55)), url("/textures/dirt.svg");
+    background-size:
+      auto,
+      64px 64px;
+    image-rendering: pixelated;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Reusable pixel styles (@utility so variants like active: and hover: work) ---------- */
+/* Inventory-window bevel: light top-left, dark bottom-right. */
+@utility pixel-bevel {
+  box-shadow:
+    inset -4px -4px 0 0 rgb(0 0 0 / 0.35),
+    inset 4px 4px 0 0 rgb(255 255 255 / 0.45);
+}
+@utility pixel-bevel-pressed {
+  box-shadow:
+    inset 4px 4px 0 0 rgb(0 0 0 / 0.35),
+    inset -4px -4px 0 0 rgb(255 255 255 / 0.25);
+}
+@utility pixel-outline {
+  outline: 3px solid #000;
+  outline-offset: 0;
+}
+@utility texture-dirt {
+  background-image: url("/textures/dirt.svg");
+  background-size: 64px 64px;
+  image-rendering: pixelated;
+}
+@utility texture-grass {
+  background-image: url("/textures/grass-top.svg");
+  background-size: 64px 64px;
+  image-rendering: pixelated;
+}
+@utility texture-stone {
+  background-image: url("/textures/stone.svg");
+  background-size: 64px 64px;
+  image-rendering: pixelated;
+}
+@utility texture-planks {
+  background-image: url("/textures/planks.svg");
+  background-size: 64px 64px;
+  image-rendering: pixelated;
+}
+@utility texture-obsidian {
+  background-image: url("/textures/obsidian.svg");
+  background-size: 64px 64px;
+  image-rendering: pixelated;
+}
+
+/* Respect users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
