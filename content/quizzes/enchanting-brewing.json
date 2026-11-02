@@ -1,0 +1,251 @@
+{
+  "category": "enchanting-brewing",
+  "quizzes": [
+    {
+      "slug": "enchanting-brewing-enchanting-table-basics",
+      "title": "Enchanting Table Basics",
+      "description": "Check what you know about the enchanting table, its crafting recipe and the tools it helps with.",
+      "difficulty": "easy",
+      "cover": "grass",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which item does an enchanting table use up when you pick an enchantment?",
+          "options": [
+            { "id": "a", "text": "Lapis lazuli" },
+            { "id": "b", "text": "Redstone dust" },
+            { "id": "c", "text": "Gold nuggets" },
+            { "id": "d", "text": "Emeralds" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Lapis lazuli is spent at the enchanting table along with experience levels."
+        },
+        {
+          "prompt": "Which block is needed to craft an enchanting table?",
+          "options": [
+            { "id": "a", "text": "Cobblestone" },
+            { "id": "b", "text": "Oak planks" },
+            { "id": "c", "text": "Obsidian" },
+            { "id": "d", "text": "Netherrack" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "An enchanting table is crafted from obsidian, a book and diamonds."
+        },
+        {
+          "prompt": "What do bookshelves placed around an enchanting table do?",
+          "options": [
+            { "id": "a", "text": "Hide the table from mobs" },
+            { "id": "b", "text": "Improve the enchantments on offer" },
+            { "id": "c", "text": "Store lapis lazuli automatically" },
+            { "id": "d", "text": "Repair nearby tools" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Bookshelves around the table raise the enchantment levels it can offer."
+        },
+        {
+          "prompt": "Which enchantment lets an item repair itself using experience orbs?",
+          "options": [
+            { "id": "a", "text": "Unbreaking" },
+            { "id": "b", "text": "Infinity" },
+            { "id": "c", "text": "Thorns" },
+            { "id": "d", "text": "Mending" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Mending uses the experience orbs you collect to repair the enchanted item."
+        },
+        {
+          "prompt": "Which enchantment makes blocks like glass drop themselves when mined?",
+          "options": [
+            { "id": "a", "text": "Silk Touch" },
+            { "id": "b", "text": "Fortune" },
+            { "id": "c", "text": "Looting" },
+            { "id": "d", "text": "Efficiency" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Silk Touch makes blocks drop themselves instead of their usual item."
+        },
+        {
+          "prompt": "Which block combines items, applies enchanted books and lets you rename gear?",
+          "options": [
+            { "id": "a", "text": "Grindstone" },
+            { "id": "b", "text": "Smithing table" },
+            { "id": "c", "text": "Cartography table" },
+            { "id": "d", "text": "Anvil" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "The anvil is used to combine items, apply enchanted books and rename things."
+        }
+      ]
+    },
+    {
+      "slug": "enchanting-brewing-potion-brewing-essentials",
+      "title": "Potion Brewing Essentials",
+      "description": "Test your knowledge of brewing stands, the Awkward base potion and common brewing ingredients.",
+      "difficulty": "medium",
+      "cover": "planks",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which item burns as fuel in a brewing stand?",
+          "options": [
+            { "id": "a", "text": "Coal" },
+            { "id": "b", "text": "Blaze powder" },
+            { "id": "c", "text": "Redstone dust" },
+            { "id": "d", "text": "Wheat" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Blaze powder, made from blaze rods, is the fuel that powers a brewing stand."
+        },
+        {
+          "prompt": "Which ingredient turns a water bottle into the Awkward base potion?",
+          "options": [
+            { "id": "a", "text": "Sugar" },
+            { "id": "b", "text": "Glowstone dust" },
+            { "id": "c", "text": "Nether wart" },
+            { "id": "d", "text": "Gunpowder" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Nether wart is the first ingredient added to water bottles to make Awkward potions."
+        },
+        {
+          "prompt": "Which ingredient changes a potion into a splash potion you can throw?",
+          "options": [
+            { "id": "a", "text": "Gunpowder" },
+            { "id": "b", "text": "Dragon's breath" },
+            { "id": "c", "text": "Glowstone dust" },
+            { "id": "d", "text": "Redstone dust" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Adding gunpowder to a brewed potion turns it into a splash potion."
+        },
+        {
+          "prompt": "Which ingredient brewed with an Awkward potion makes a Potion of Night Vision?",
+          "options": [
+            { "id": "a", "text": "Spider eye" },
+            { "id": "b", "text": "Pufferfish" },
+            { "id": "c", "text": "Ghast tear" },
+            { "id": "d", "text": "Golden carrot" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "A golden carrot brewed with an Awkward potion gives Night Vision."
+        },
+        {
+          "prompt": "Which ingredient is used to brew a Potion of Regeneration?",
+          "options": [
+            { "id": "a", "text": "Blaze powder" },
+            { "id": "b", "text": "Ghast tear" },
+            { "id": "c", "text": "Sugar" },
+            { "id": "d", "text": "Turtle shell" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "A ghast tear is the ingredient that brews a Potion of Regeneration."
+        },
+        {
+          "prompt": "Which ingredient brewed with an Awkward potion makes a Potion of Fire Resistance?",
+          "options": [
+            { "id": "a", "text": "Pufferfish" },
+            { "id": "b", "text": "Rabbit's foot" },
+            { "id": "c", "text": "Magma cream" },
+            { "id": "d", "text": "Phantom membrane" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Magma cream is the ingredient that gives an Awkward potion Fire Resistance."
+        }
+      ]
+    },
+    {
+      "slug": "enchanting-brewing-advanced-anvil-challenge",
+      "title": "Advanced Anvil Challenge",
+      "description": "Harder questions on enchantment conflicts, anvil-era gear, potion recipes and trident enchantments.",
+      "difficulty": "hard",
+      "cover": "obsidian",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which pair of enchantments cannot be placed on the same sword?",
+          "options": [
+            { "id": "a", "text": "Sharpness and Smite" },
+            { "id": "b", "text": "Protection and Unbreaking" },
+            { "id": "c", "text": "Efficiency and Unbreaking" },
+            { "id": "d", "text": "Mending and Unbreaking" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Sharpness and Smite are both damage enchantments, and damage enchantments exclude each other."
+        },
+        {
+          "prompt": "Which bow enchantment cannot be combined with Mending?",
+          "options": [
+            { "id": "a", "text": "Power" },
+            { "id": "b", "text": "Infinity" },
+            { "id": "c", "text": "Unbreaking" },
+            { "id": "d", "text": "Punch" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Infinity and Mending are mutually exclusive on bows."
+        },
+        {
+          "prompt": "What is the effect of the Curse of Binding on armor?",
+          "options": [
+            { "id": "a", "text": "Doubles the durability lost on each hit" },
+            { "id": "b", "text": "Makes the armor unbreakable" },
+            { "id": "c", "text": "Lets worn armor be traded to villagers" },
+            { "id": "d", "text": "Stops the armor from being taken off once worn" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "An item with the Curse of Binding cannot be removed from its armor slot once equipped."
+        },
+        {
+          "prompt": "Which Nether block gives netherite scrap when smelted in a furnace?",
+          "options": [
+            { "id": "a", "text": "Nether quartz ore" },
+            { "id": "b", "text": "Glowstone" },
+            { "id": "c", "text": "Ancient debris" },
+            { "id": "d", "text": "Blackstone" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Smelting ancient debris in a furnace produces netherite scrap."
+        },
+        {
+          "prompt": "Which combination of items makes a Potion of Invisibility?",
+          "options": [
+            { "id": "a", "text": "Potion of Night Vision plus fermented spider eye" },
+            { "id": "b", "text": "Potion of Swiftness plus gunpowder" },
+            { "id": "c", "text": "Potion of Healing plus sugar" },
+            { "id": "d", "text": "Awkward potion plus sugar" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Brewing a fermented spider eye into a Night Vision potion produces Invisibility."
+        },
+        {
+          "prompt": "Which trident enchantment makes a thrown trident fly back to its owner?",
+          "options": [
+            { "id": "a", "text": "Riptide" },
+            { "id": "b", "text": "Loyalty" },
+            { "id": "c", "text": "Channeling" },
+            { "id": "d", "text": "Impaling" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Loyalty makes a thrown trident return to the player who threw it."
+        }
+      ]
+    }
+  ]
+}
