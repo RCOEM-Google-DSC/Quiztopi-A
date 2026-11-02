@@ -1,0 +1,11 @@
+.next
+out
+build
+coverage
+node_modules
+package-lock.json
+public
+supabase
+src/types/database.types.ts
+# Markdown tables are hand-aligned for readability.
+*.md
