@@ -546,13 +546,18 @@ export const GAME_CONFIG = {
     minOptions: 2,
     maxOptions: 4,
     titleMaxLength: 80,
+    descriptionMaxLength: 300,
     promptMaxLength: 300,
     optionMaxLength: 120,
+    explanationMaxLength: 300,
   },
   leaderboard: {
     topN: 50,
     landingTopN: 5,
     offlinePollMs: 15_000,
+  },
+  catalogue: {
+    pageSize: 12,
   },
   shuffleQuestions: true,
 } as const;
