@@ -58,6 +58,7 @@ Paths are relative to the repo root. Rows follow the order of the tree in [03-fi
 | `infra/iam/ec2-instance-policy.json` | Instance role: the AWS managed `AmazonSSMManagedInstanceCore` + `ssm:GetParameter` on `/quiztopia/prod/*`. | OPS | — | OPS | |
 | `infra/scripts/ec2-user-data.sh` | First boot: install and enable Docker, check the SSM agent, create `/opt/quiztopia`. | OPS | — | OPS | Must be saved with **LF** line endings (see `.gitattributes`). |
 | `infra/scripts/deploy-on-instance.sh` | Run via SSM: read the secret from Parameter Store, get the instance id with IMDSv2, `docker pull`, replace the container, wait for local `/api/health`. | OPS | BE2 | OPS, BE | Passes `INSTANCE_ID`, `APP_VERSION` and `GIT_COMMIT_SHA` into the container. |
+| `infra/scripts/rolling-deploy.sh` | Runs on the GitHub runner: for each instance in the target group, deregister, wait, run `deploy-on-instance.sh` through SSM, register, wait until healthy. | OPS | LEAD | OPS | Shared by `deploy.yml` and `rollback.yml`, so a rollback is the same tested path. |
 | `infra/scripts/smoke-test-alb.sh` | Calls the ALB `/api/health` about 20 times. Fails unless it sees the new version **and two different instance ids**. | OPS | BE2 | OPS | This is the load-balancing proof used in the demo. |
 | `public/textures/dirt.svg` | Original 16×16 pixel dirt tile (SVG), used as a CSS background. | FE1 | FE2 | FE | Hand-made or generated, never copied from the game. |
 | `public/textures/grass-top.svg` | Original grass-top strip for headers and panels. | FE1 | FE2 | FE | |

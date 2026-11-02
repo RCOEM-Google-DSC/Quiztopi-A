@@ -488,6 +488,7 @@ const channel = supabase
 | `NEXT_PUBLIC_SUPABASE_URL` | `http://127.0.0.1:54321` (local), `https://<ref>.supabase.co` | No | **Build time** | `.env.local`; GitHub **variable** → Docker build arg |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` | No (safe to expose) | **Build time** | same as above |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000`, `http://<alb-dns-name>` | No | **Build time** | same. Used for OAuth `redirectTo` and email links. |
+| `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | `false` | No | **Build time** | GitHub variable. `true` shows the Google button (configure the provider in Supabase first). |
 | `SUPABASE_SECRET_KEY` | `sb_secret_…` | **YES (bypasses RLS)** | Run time, server only | `.env.local` (only if you run `content:seed`); GitHub **secret** → SSM Parameter Store `/quiztopia/prod/SUPABASE_SECRET_KEY` → container env |
 | `APP_VERSION` | `1.4.0` | No | Run time | Deploy script (`docker run -e`). Shown in `/api/health` and the footer. |
 | `GIT_COMMIT_SHA` | `3f2c1ab` | No | Run time | Deploy script |

@@ -68,6 +68,7 @@ Quiztopi-A/
 │   └── scripts/
 │       ├── ec2-user-data.sh
 │       ├── deploy-on-instance.sh
+│       ├── rolling-deploy.sh
 │       └── smoke-test-alb.sh
 ├── public/
 │   └── textures/
