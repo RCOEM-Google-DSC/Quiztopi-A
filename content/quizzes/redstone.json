@@ -1,0 +1,254 @@
+{
+  "category": "redstone",
+  "quizzes": [
+    {
+      "slug": "redstone-basics",
+      "title": "Redstone Basics",
+      "description": "Learn the simple parts of redstone circuits before building anything bigger.",
+      "difficulty": "easy",
+      "cover": "stone",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "What item is placed on the ground to carry a redstone signal from one spot to another?",
+          "options": [
+            { "id": "a", "text": "Redstone block" },
+            { "id": "b", "text": "Redstone dust" },
+            { "id": "c", "text": "Redstone torch" },
+            { "id": "d", "text": "Redstone ore" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Redstone dust is laid on the ground as wire, carrying power across the floor."
+        },
+        {
+          "prompt": "Which block is always powered and constantly sends a signal to the blocks around it?",
+          "options": [
+            { "id": "a", "text": "Redstone block" },
+            { "id": "b", "text": "Lever" },
+            { "id": "c", "text": "Stone button" },
+            { "id": "d", "text": "Repeater" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "A redstone block never turns off, so it always powers the components next to it."
+        },
+        {
+          "prompt": "What does a lever do when a player uses it?",
+          "options": [
+            { "id": "a", "text": "Delays the signal for a short time" },
+            { "id": "b", "text": "Sends out one short pulse only" },
+            { "id": "c", "text": "Breaks any redstone dust next to it" },
+            { "id": "d", "text": "Switches its power on or off" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Each use flips the lever between powered and unpowered until it is used again."
+        },
+        {
+          "prompt": "What happens to a redstone torch when the block it is attached to receives power?",
+          "options": [
+            { "id": "a", "text": "It doubles the strength of the signal" },
+            { "id": "b", "text": "It becomes brighter" },
+            { "id": "c", "text": "It turns off" },
+            { "id": "d", "text": "Nothing changes at all" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "A redstone torch inverts the signal, so a powered block it sits on switches the torch off."
+        },
+        {
+          "prompt": "Which block sends a signal only while something, such as a player or mob, is standing on it?",
+          "options": [
+            { "id": "a", "text": "Pressure plate" },
+            { "id": "b", "text": "Lever" },
+            { "id": "c", "text": "Redstone lamp" },
+            { "id": "d", "text": "Note block" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "A pressure plate is powered only while a weight rests on it."
+        },
+        {
+          "prompt": "What does a redstone lamp do when it receives a redstone signal?",
+          "options": [
+            { "id": "a", "text": "It explodes" },
+            { "id": "b", "text": "It produces light" },
+            { "id": "c", "text": "It opens nearby doors" },
+            { "id": "d", "text": "It stores items for later" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "A redstone lamp glows while it is powered and goes dark when the power is removed."
+        }
+      ]
+    },
+    {
+      "slug": "redstone-repeaters-comparators",
+      "title": "Repeaters and Comparators",
+      "description": "Test how repeaters and comparators shape and control redstone signals.",
+      "difficulty": "medium",
+      "cover": "planks",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "What is the main purpose of a redstone repeater?",
+          "options": [
+            { "id": "a", "text": "It stores items in a hidden chest" },
+            { "id": "b", "text": "It delays a signal and restores its strength" },
+            { "id": "c", "text": "It mines redstone ore automatically" },
+            { "id": "d", "text": "It makes nearby items float upward" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "A repeater boosts a signal back to full strength and can add a short delay before passing it on."
+        },
+        {
+          "prompt": "How do you change the delay setting on a redstone repeater?",
+          "options": [
+            { "id": "a", "text": "Right-click it to cycle through the settings" },
+            { "id": "b", "text": "Break it and place a new one" },
+            { "id": "c", "text": "Punch it several times" },
+            { "id": "d", "text": "Place a torch directly on top of it" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Each right-click increases the repeater's delay, wrapping back to the shortest setting."
+        },
+        {
+          "prompt": "What happens when another repeater feeds a signal into the side of a repeater?",
+          "options": [
+            { "id": "a", "text": "The repeater turns into a comparator" },
+            { "id": "b", "text": "The repeater passes its signal along faster" },
+            { "id": "c", "text": "The repeater locks its output in its current state" },
+            { "id": "d", "text": "The repeater breaks the block below it" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Side-powering a repeater locks it, so its output stays fixed until that side signal is removed."
+        },
+        {
+          "prompt": "In compare mode, when does a redstone comparator pass on the signal from its back input?",
+          "options": [
+            { "id": "a", "text": "Always, at full strength" },
+            { "id": "b", "text": "Only when it is holding an item" },
+            { "id": "c", "text": "Only when it is counting ticks" },
+            {
+              "id": "d",
+              "text": "Only when the back signal is at least as strong as the side signals"
+            }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Compare mode outputs the back signal only when it is at least as strong as the strongest side input."
+        },
+        {
+          "prompt": "What can a comparator read from a container, such as a chest, to produce a signal?",
+          "options": [
+            { "id": "a", "text": "The exact names of the items inside" },
+            { "id": "b", "text": "The username of the container's owner" },
+            { "id": "c", "text": "How full the container is" },
+            { "id": "d", "text": "The time of day" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "A comparator next to a container outputs a signal that gets stronger as the container fills up."
+        },
+        {
+          "prompt": "Which component outputs a redstone signal based on the amount of sunlight?",
+          "options": [
+            { "id": "a", "text": "Daylight detector" },
+            { "id": "b", "text": "Tripwire hook" },
+            { "id": "c", "text": "Target block" },
+            { "id": "d", "text": "Dropper" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "A daylight detector outputs more power in bright light and less power in darkness."
+        }
+      ]
+    },
+    {
+      "slug": "redstone-advanced-mechanics",
+      "title": "Advanced Redstone Mechanics",
+      "description": "Harder questions about pistons, observers, hoppers and note blocks.",
+      "difficulty": "hard",
+      "cover": "obsidian",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which of these blocks cannot be pushed by a piston?",
+          "options": [
+            { "id": "a", "text": "Dirt" },
+            { "id": "b", "text": "Wooden planks" },
+            { "id": "c", "text": "Sand" },
+            { "id": "d", "text": "Obsidian" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Obsidian is immovable, so a piston cannot push it."
+        },
+        {
+          "prompt": "What does an observer watch for?",
+          "options": [
+            { "id": "a", "text": "Sounds made by nearby players" },
+            { "id": "b", "text": "Items passing through it" },
+            { "id": "c", "text": "A change in the block it is facing" },
+            { "id": "d", "text": "The position of the nearest player" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "An observer watches the block in front of its face and reacts whenever that block changes state."
+        },
+        {
+          "prompt": "What kind of signal does an observer send out when it detects a change?",
+          "options": [
+            { "id": "a", "text": "A constant signal that stays on" },
+            { "id": "b", "text": "A short pulse from its back" },
+            { "id": "c", "text": "A signal that weakens by one level per block" },
+            { "id": "d", "text": "A signal that only works at night" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "An observer emits a brief pulse from the side opposite its face, which is its back."
+        },
+        {
+          "prompt": "What does a sticky piston do when it retracts?",
+          "options": [
+            { "id": "a", "text": "Pulls back the block in front of it if that block can be moved" },
+            { "id": "b", "text": "Destroys the block in front of it" },
+            { "id": "c", "text": "Places a new block in front of it" },
+            { "id": "d", "text": "Does nothing at all" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Sticky pistons pull movable blocks back with them, while regular pistons only push."
+        },
+        {
+          "prompt": "What does a hopper do when it receives a redstone signal?",
+          "options": [
+            { "id": "a", "text": "It speeds up its item transfer" },
+            { "id": "b", "text": "It explodes" },
+            { "id": "c", "text": "It reverses the direction of its items" },
+            { "id": "d", "text": "It stops moving items" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "A powered hopper stops transferring items until the signal is removed."
+        },
+        {
+          "prompt": "What causes a note block to play its sound?",
+          "options": [
+            { "id": "a", "text": "Being punched by a player" },
+            { "id": "b", "text": "A redstone signal reaching it" },
+            { "id": "c", "text": "Being placed on sand" },
+            { "id": "d", "text": "Night falling in the world" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "A redstone pulse makes the note block play the note it is currently tuned to."
+        }
+      ]
+    }
+  ]
+}
