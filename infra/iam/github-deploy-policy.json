@@ -21,7 +21,7 @@
     {
       "Sid": "ReadCommandResults",
       "Effect": "Allow",
-      "Action": ["ssm:ListCommands", "ssm:ListCommandInvocations"],
+      "Action": ["ssm:ListCommands", "ssm:ListCommandInvocations", "ssm:GetCommandInvocation"],
       "Resource": "*"
     },
     {
