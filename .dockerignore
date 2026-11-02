@@ -1,0 +1,20 @@
+# Keep the build context small and secrets out of the image.
+.git
+.github
+.husky
+.next
+node_modules
+coverage
+docs
+infra
+tests
+content
+scripts
+supabase
+*.md
+.env*
+!.env.example
+Dockerfile
+docker-compose.yml
+.dockerignore
+npm-debug.log*
