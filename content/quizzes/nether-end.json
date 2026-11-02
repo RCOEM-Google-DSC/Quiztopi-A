@@ -1,0 +1,251 @@
+{
+  "category": "nether-end",
+  "quizzes": [
+    {
+      "slug": "nether-end-nether-portal-basics",
+      "title": "Nether Portal Basics",
+      "description": "Simple questions about building the Nether portal and meeting the creatures that live there.",
+      "difficulty": "easy",
+      "cover": "planks",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which material is a Nether portal frame built from?",
+          "options": [
+            { "id": "a", "text": "Cobblestone" },
+            { "id": "b", "text": "Obsidian" },
+            { "id": "c", "text": "Bedrock" },
+            { "id": "d", "text": "Stone bricks" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "A Nether portal frame is made of obsidian and then lit from inside."
+        },
+        {
+          "prompt": "Which tool lights a finished Nether portal frame?",
+          "options": [
+            { "id": "a", "text": "Shears" },
+            { "id": "b", "text": "Fishing rod" },
+            { "id": "c", "text": "Flint and steel" },
+            { "id": "d", "text": "Bucket" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Flint and steel is used on the inside of the frame to light the portal."
+        },
+        {
+          "prompt": "Which creature in the Nether accepts gold ingots and hands back items in return?",
+          "options": [
+            { "id": "a", "text": "Piglin" },
+            { "id": "b", "text": "Villager" },
+            { "id": "c", "text": "Wandering trader" },
+            { "id": "d", "text": "Iron golem" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Piglins trade items for gold ingots, a process known as bartering."
+        },
+        {
+          "prompt": "Which large, floating Nether mob shoots explosive fireballs?",
+          "options": [
+            { "id": "a", "text": "Blaze" },
+            { "id": "b", "text": "Magma cube" },
+            { "id": "c", "text": "Strider" },
+            { "id": "d", "text": "Ghast" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Ghasts float above the Nether and fire large explosive fireballs."
+        },
+        {
+          "prompt": "Which Nether mob can walk across the surface of lava?",
+          "options": [
+            { "id": "a", "text": "Hoglin" },
+            { "id": "b", "text": "Strider" },
+            { "id": "c", "text": "Zombified piglin" },
+            { "id": "d", "text": "Blaze" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Striders are built to walk on lava, and can even be ridden across it."
+        },
+        {
+          "prompt": "One block walked in the Nether is equal to how many blocks in the Overworld?",
+          "options": [
+            { "id": "a", "text": "8" },
+            { "id": "b", "text": "2" },
+            { "id": "c", "text": "4" },
+            { "id": "d", "text": "16" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "The Nether uses a scale of one block to eight, so portal travel is scaled accordingly."
+        }
+      ]
+    },
+    {
+      "slug": "nether-end-nether-structures-blocks",
+      "title": "Nether Structures and Blocks",
+      "description": "Explore Nether fortresses, biomes, the bedrock ceiling and the mobs that live in them.",
+      "difficulty": "medium",
+      "cover": "stone",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which Nether structure contains blaze spawners?",
+          "options": [
+            { "id": "a", "text": "Nether fortress" },
+            { "id": "b", "text": "Bastion remnant" },
+            { "id": "c", "text": "Ruined portal" },
+            { "id": "d", "text": "Woodland mansion" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Blaze spawners are found inside Nether fortresses."
+        },
+        {
+          "prompt": "Which block must sit below nether wart for it to grow?",
+          "options": [
+            { "id": "a", "text": "Dirt" },
+            { "id": "b", "text": "Soul sand" },
+            { "id": "c", "text": "Sand" },
+            { "id": "d", "text": "Netherrack" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Nether wart can only be planted and grown on soul sand or soul soil."
+        },
+        {
+          "prompt": "Which Nether biome is covered in crimson trees and crimson fungus?",
+          "options": [
+            { "id": "a", "text": "Warped forest" },
+            { "id": "b", "text": "Soul sand valley" },
+            { "id": "c", "text": "Crimson forest" },
+            { "id": "d", "text": "Basalt deltas" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "The crimson forest is the biome full of crimson trees and fungus."
+        },
+        {
+          "prompt": "Which fungus is used to breed hoglins?",
+          "options": [
+            { "id": "a", "text": "Brown mushroom" },
+            { "id": "b", "text": "Warped fungus" },
+            { "id": "c", "text": "Nether wart" },
+            { "id": "d", "text": "Crimson fungus" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Hoglins are attracted to and bred with crimson fungus."
+        },
+        {
+          "prompt": "Which block forms the solid ceiling of the Nether?",
+          "options": [
+            { "id": "a", "text": "Obsidian" },
+            { "id": "b", "text": "Bedrock" },
+            { "id": "c", "text": "Netherrack" },
+            { "id": "d", "text": "Basalt" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "The top of the Nether is sealed with unbreakable bedrock."
+        },
+        {
+          "prompt": "What effect does a wither skeleton's attack inflict on a player?",
+          "options": [
+            { "id": "a", "text": "Poison" },
+            { "id": "b", "text": "Slowness" },
+            { "id": "c", "text": "Wither" },
+            { "id": "d", "text": "Blindness" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Wither skeletons inflict the Wither effect, which drains health over time."
+        }
+      ]
+    },
+    {
+      "slug": "nether-end-end-dimension-challenge",
+      "title": "End Dimension Challenge",
+      "description": "Harder questions on activating the End, the Ender Dragon's world and the items found there.",
+      "difficulty": "hard",
+      "cover": "obsidian",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "How many End portal frames must hold an Eye of Ender to activate the End portal?",
+          "options": [
+            { "id": "a", "text": "8" },
+            { "id": "b", "text": "10" },
+            { "id": "c", "text": "12" },
+            { "id": "d", "text": "16" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "All twelve frames of the End portal must be filled with Eyes of Ender."
+        },
+        {
+          "prompt": "What is crafted by combining blaze powder with an ender pearl?",
+          "options": [
+            { "id": "a", "text": "Ender chest" },
+            { "id": "b", "text": "Dragon's breath" },
+            { "id": "c", "text": "Ender dragon egg" },
+            { "id": "d", "text": "Eye of Ender" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "An Eye of Ender is made from one blaze powder and one ender pearl."
+        },
+        {
+          "prompt": "Which End mob teleports and turns hostile if you look directly at it?",
+          "options": [
+            { "id": "a", "text": "Enderman" },
+            { "id": "b", "text": "Shulker" },
+            { "id": "c", "text": "Endermite" },
+            { "id": "d", "text": "Phantom" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Endermen stay neutral until you look at them, then they attack."
+        },
+        {
+          "prompt": "Which food found on chorus plants teleports you when you eat it?",
+          "options": [
+            { "id": "a", "text": "Sweet berries" },
+            { "id": "b", "text": "Chorus fruit" },
+            { "id": "c", "text": "Glow berries" },
+            { "id": "d", "text": "Golden apple" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Eating chorus fruit teleports the player to a random nearby spot."
+        },
+        {
+          "prompt": "Which End structure contains Elytra?",
+          "options": [
+            { "id": "a", "text": "Stronghold" },
+            { "id": "b", "text": "Ocean monument" },
+            { "id": "c", "text": "Ruined portal" },
+            { "id": "d", "text": "End city" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Elytra are found in the ships that float beside End cities."
+        },
+        {
+          "prompt": "Which item is crafted from eight obsidian and one Eye of Ender?",
+          "options": [
+            { "id": "a", "text": "Ender chest" },
+            { "id": "b", "text": "Crying obsidian" },
+            { "id": "c", "text": "Respawn anchor" },
+            { "id": "d", "text": "Lodestone" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "An ender chest is crafted from eight obsidian surrounding one Eye of Ender."
+        }
+      ]
+    }
+  ]
+}
