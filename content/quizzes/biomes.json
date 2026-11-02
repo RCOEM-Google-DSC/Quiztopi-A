@@ -1,0 +1,251 @@
+{
+  "category": "biomes",
+  "quizzes": [
+    {
+      "slug": "biomes-basics",
+      "title": "Biome Basics",
+      "description": "Match the classic overworld biomes to their signature features.",
+      "difficulty": "easy",
+      "cover": "grass",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which hot biome is covered in sand and cacti?",
+          "options": [
+            { "id": "a", "text": "Taiga" },
+            { "id": "b", "text": "Desert" },
+            { "id": "c", "text": "Jungle" },
+            { "id": "d", "text": "Savanna" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Deserts are hot and sandy, and cacti grow there."
+        },
+        {
+          "prompt": "Which biome is the only place where mooshrooms naturally spawn?",
+          "options": [
+            { "id": "a", "text": "Swamp" },
+            { "id": "b", "text": "Plains" },
+            { "id": "c", "text": "Mushroom Fields" },
+            { "id": "d", "text": "Badlands" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Mooshrooms naturally spawn only in Mushroom Fields biomes."
+        },
+        {
+          "prompt": "Which biome is known for huge trees and cocoa pods?",
+          "options": [
+            { "id": "a", "text": "Taiga" },
+            { "id": "b", "text": "Swamp" },
+            { "id": "c", "text": "Savanna" },
+            { "id": "d", "text": "Jungle" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Jungles have large trees with cocoa pods growing on their trunks."
+        },
+        {
+          "prompt": "Which biome is mostly open water and home to many fish?",
+          "options": [
+            { "id": "a", "text": "Ocean" },
+            { "id": "b", "text": "Desert" },
+            { "id": "c", "text": "Plains" },
+            { "id": "d", "text": "Taiga" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Oceans are mostly water and are full of fish."
+        },
+        {
+          "prompt": "Which biome is mostly flat, with grass and lots of flowers?",
+          "options": [
+            { "id": "a", "text": "Badlands" },
+            { "id": "b", "text": "Taiga" },
+            { "id": "c", "text": "Plains" },
+            { "id": "d", "text": "Swamp" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Plains are flat, grassy biomes with many flowers."
+        },
+        {
+          "prompt": "Which biome has murky water, lily pads and witch huts?",
+          "options": [
+            { "id": "a", "text": "Taiga" },
+            { "id": "b", "text": "Savanna" },
+            { "id": "c", "text": "Ice Spikes" },
+            { "id": "d", "text": "Swamp" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Swamps have murky water, lily pads and witch huts."
+        }
+      ]
+    },
+    {
+      "slug": "biomes-varied-terrain",
+      "title": "Varied Terrain Trivia",
+      "description": "Explore the mid-level biomes with distinct trees, colors and caves.",
+      "difficulty": "medium",
+      "cover": "planks",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which cool biome is best known for spruce trees and dense conifer forests?",
+          "options": [
+            { "id": "a", "text": "Savanna" },
+            { "id": "b", "text": "Taiga" },
+            { "id": "c", "text": "Jungle" },
+            { "id": "d", "text": "Badlands" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Taiga biomes are cool forests dominated by spruce trees."
+        },
+        {
+          "prompt": "Which biome is famous for acacia trees and wide open grasslands?",
+          "options": [
+            { "id": "a", "text": "Dark Forest" },
+            { "id": "b", "text": "Taiga" },
+            { "id": "c", "text": "Savanna" },
+            { "id": "d", "text": "Desert" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Savanna biomes have acacia trees and wide grasslands."
+        },
+        {
+          "prompt": "Which biome is famous for its colorful layers of terracotta?",
+          "options": [
+            { "id": "a", "text": "Mangrove Swamp" },
+            { "id": "b", "text": "Savanna" },
+            { "id": "c", "text": "Taiga" },
+            { "id": "d", "text": "Badlands" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Badlands are famous for their layered terracotta, which forms colorful stripes."
+        },
+        {
+          "prompt": "Which swamp biome is known for its tangled roots and mangrove trees?",
+          "options": [
+            { "id": "a", "text": "Mangrove Swamp" },
+            { "id": "b", "text": "Taiga" },
+            { "id": "c", "text": "Dark Forest" },
+            { "id": "d", "text": "Savanna" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Mangrove Swamps have mangrove trees with tangled roots growing in the water."
+        },
+        {
+          "prompt": "Which underground biome is full of azalea trees and glow berries?",
+          "options": [
+            { "id": "a", "text": "Deep Dark" },
+            { "id": "b", "text": "Lush Caves" },
+            { "id": "c", "text": "Cherry Grove" },
+            { "id": "d", "text": "Dripstone Caves" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Lush Caves are underground biomes full of azalea trees and glow berries."
+        },
+        {
+          "prompt": "Which dark, sculk-covered underground biome is home to the Warden?",
+          "options": [
+            { "id": "a", "text": "Lush Caves" },
+            { "id": "b", "text": "Mushroom Fields" },
+            { "id": "c", "text": "Dripstone Caves" },
+            { "id": "d", "text": "Deep Dark" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "The Deep Dark is a dark underground biome covered in sculk, and the Warden lives there."
+        }
+      ]
+    },
+    {
+      "slug": "biomes-nether-and-rare",
+      "title": "Nether and Rare Biomes",
+      "description": "Test your knowledge of Nether biomes and some of the rarer surface biomes.",
+      "difficulty": "hard",
+      "cover": "obsidian",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which Nether biome is known for blue soul fire and soul sand?",
+          "options": [
+            { "id": "a", "text": "Crimson Forest" },
+            { "id": "b", "text": "Warped Forest" },
+            { "id": "c", "text": "Soul Sand Valley" },
+            { "id": "d", "text": "Basalt Deltas" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Soul Sand Valley is a Nether biome with soul sand, soul soil and blue soul fire."
+        },
+        {
+          "prompt": "Which Nether biome is dominated by crimson fungi and crimson-colored trees?",
+          "options": [
+            { "id": "a", "text": "Warped Forest" },
+            { "id": "b", "text": "Crimson Forest" },
+            { "id": "c", "text": "Basalt Deltas" },
+            { "id": "d", "text": "Soul Sand Valley" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "The Crimson Forest is a Nether biome full of crimson fungi and crimson-colored trees."
+        },
+        {
+          "prompt": "Which Nether biome has tall basalt pillars and many magma cubes?",
+          "options": [
+            { "id": "a", "text": "Basalt Deltas" },
+            { "id": "b", "text": "Warped Forest" },
+            { "id": "c", "text": "Crimson Forest" },
+            { "id": "d", "text": "Soul Sand Valley" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Basalt Deltas are Nether biomes with basalt pillars, and magma cubes spawn there."
+        },
+        {
+          "prompt": "Which overworld biome is covered in tall spikes of blue ice?",
+          "options": [
+            { "id": "a", "text": "Snowy Beach" },
+            { "id": "b", "text": "Frozen River" },
+            { "id": "c", "text": "Snowy Taiga" },
+            { "id": "d", "text": "Ice Spikes" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Ice Spikes is a snowy biome with tall spikes of blue ice."
+        },
+        {
+          "prompt": "Which biome is famous for its pink cherry blossom trees?",
+          "options": [
+            { "id": "a", "text": "Flower Forest" },
+            { "id": "b", "text": "Birch Forest" },
+            { "id": "c", "text": "Cherry Grove" },
+            { "id": "d", "text": "Meadow" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Cherry Grove is a biome famous for its pink cherry blossom trees."
+        },
+        {
+          "prompt": "Which ocean biome is warm and has coral reefs?",
+          "options": [
+            { "id": "a", "text": "Cold Ocean" },
+            { "id": "b", "text": "Deep Ocean" },
+            { "id": "c", "text": "Frozen Ocean" },
+            { "id": "d", "text": "Warm Ocean" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Warm Oceans have warm water and coral reefs."
+        }
+      ]
+    }
+  ]
+}
