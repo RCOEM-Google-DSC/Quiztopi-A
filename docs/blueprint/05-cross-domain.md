@@ -2,7 +2,9 @@
 
 These files sit on the boundary between two or more domains. Rules for them:
 
-1. The **lead** writes the change. Everyone in **Must review** has to approve it (enforced through `CODEOWNERS`).
+1. The **lead** writes the change. Everyone in **Must review** has to approve it. `CODEOWNERS` requests their reviews
+   automatically and blocks the merge until **at least one** code owner approves. Approval from the rest is a team rule
+   that the merging person checks, because GitHub only needs one code owner per file.
 2. The **agreed interface** is frozen once merged. To change it, open a small PR labelled `contract-change` that
    updates [06-contracts.md](06-contracts.md) **first**, then the code.
 3. Database changes go in a **new migration** plus regenerated `src/types/database.types.ts`, in the same PR.

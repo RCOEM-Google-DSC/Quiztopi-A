@@ -1,0 +1,77 @@
+# Code owners for Quiztopia (Team A).
+#
+# BEFORE enabling "Require review from Code Owners": replace every @REPLACE_<TAG> placeholder with that
+# member's GitHub username (tag map: docs/blueprint/08-work-plan.md §8.1). Code owners need write access.
+# Placeholders contain "_", which GitHub usernames can't, so they never match a real person.
+#
+# How GitHub reads this file: the LAST matching line wins, and when a line lists several owners,
+# approval from ANY ONE of them satisfies the code-owner rule for that file.
+
+# Default: the Team Lead
+*                                   @REPLACE_LEAD
+
+# Process and docs
+/CONTRIBUTING.md                    @REPLACE_LEAD @REPLACE_OPS
+/README.md                          @REPLACE_LEAD
+/docs/                              @REPLACE_LEAD
+/.github/                           @REPLACE_OPS @REPLACE_LEAD
+/.github/CODEOWNERS                 @REPLACE_LEAD
+
+# Deployment
+/infra/                             @REPLACE_OPS
+/Dockerfile                         @REPLACE_OPS @REPLACE_BE1
+/docker-compose.yml                 @REPLACE_OPS
+/.dockerignore                      @REPLACE_OPS
+/.env.example                       @REPLACE_OPS @REPLACE_BE1
+/package.json                       @REPLACE_OPS
+/package-lock.json                  @REPLACE_OPS
+/next.config.ts                     @REPLACE_OPS @REPLACE_BE1
+/.husky/                            @REPLACE_OPS
+/vitest.config.mts                  @REPLACE_OPS @REPLACE_BE1
+
+# Database
+/supabase/                          @REPLACE_DB1 @REPLACE_DB2
+/supabase/migrations/*identity*     @REPLACE_DB2 @REPLACE_DB1
+/supabase/migrations/*game_functions* @REPLACE_DB2 @REPLACE_BE1
+/supabase/migrations/*realtime*     @REPLACE_DB2 @REPLACE_FE1
+/supabase/migrations/*rls*          @REPLACE_DB1 @REPLACE_BE1
+/src/types/database.types.ts        @REPLACE_DB1 @REPLACE_DB2
+/src/lib/realtime/                  @REPLACE_DB2 @REPLACE_FE1
+/src/lib/content/                   @REPLACE_DB2 @REPLACE_BE2
+/scripts/                           @REPLACE_DB2 @REPLACE_BE2
+/content/                           @REPLACE_DB2
+
+# Backend
+/src/proxy.ts                       @REPLACE_BE1 @REPLACE_OPS
+/src/lib/supabase/                  @REPLACE_BE1 @REPLACE_DB2
+/src/lib/auth/                      @REPLACE_BE1 @REPLACE_BE2
+/src/lib/game/                      @REPLACE_BE1 @REPLACE_DB2
+/src/lib/identity/                  @REPLACE_BE1 @REPLACE_FE1
+/src/lib/env.ts                     @REPLACE_BE1 @REPLACE_OPS
+/src/lib/action-result.ts           @REPLACE_BE2 @REPLACE_BE1
+/src/config/game.ts                 @REPLACE_BE1 @REPLACE_FE2
+/src/config/routes.ts               @REPLACE_BE1 @REPLACE_FE1
+/src/types/domain.ts                @REPLACE_BE1 @REPLACE_FE1 @REPLACE_FE2 @REPLACE_BE2
+/src/features/**/actions.ts         @REPLACE_BE1 @REPLACE_BE2
+/src/features/**/queries.ts         @REPLACE_BE2 @REPLACE_BE1
+/src/features/**/schemas.ts         @REPLACE_BE2 @REPLACE_BE1
+
+# Frontend
+/src/app/                           @REPLACE_FE1 @REPLACE_FE2
+/src/components/                    @REPLACE_FE1 @REPLACE_FE2
+/src/features/**/components/        @REPLACE_FE1 @REPLACE_FE2
+/src/features/leaderboard/          @REPLACE_FE1 @REPLACE_BE2
+/src/lib/fonts.ts                   @REPLACE_FE1
+/src/lib/utils.ts                   @REPLACE_FE1 @REPLACE_BE1
+/src/config/site.ts                 @REPLACE_FE1
+/public/                            @REPLACE_FE1
+
+# Tests follow the code they test
+/tests/unit/                        @REPLACE_BE1 @REPLACE_FE1 @REPLACE_DB2
+/tests/components/                  @REPLACE_FE1 @REPLACE_FE2
+/supabase/tests/                    @REPLACE_DB1 @REPLACE_DB2
+
+# Specific overrides: keep these LAST so they win over /src/app/ above
+/src/app/api/                       @REPLACE_BE2 @REPLACE_OPS
+/src/app/auth/                      @REPLACE_BE1 @REPLACE_DB1
+/src/app/(game)/admin/layout.tsx    @REPLACE_BE2 @REPLACE_FE1

@@ -5,7 +5,8 @@ LEAD = the Team Lead (Chaitanya Shah, who also holds one of the other tags; see 
 [08-work-plan.md](08-work-plan.md)).
 
 **Primary owner** writes the file and merges changes to it. **Secondary owners** must review any PR that
-touches it (this is enforced through `CODEOWNERS`). "All" means every member.
+touches it. `CODEOWNERS` requests their reviews and blocks the merge until at least one owner approves. "All" means
+every member.
 
 Paths are relative to the repo root. Rows follow the order of the tree in [03-file-tree.md](03-file-tree.md).
 
