@@ -1,0 +1,467 @@
+{
+  "category": "history-updates",
+  "quizzes": [
+    {
+      "slug": "history-updates-update-basics",
+      "title": "Minecraft Update Basics",
+      "description": "Match well-known features to the update that introduced them.",
+      "difficulty": "easy",
+      "cover": "grass",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which update introduced netherite?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Village & Pillage"
+            },
+            {
+              "id": "b",
+              "text": "The Nether Update"
+            },
+            {
+              "id": "c",
+              "text": "Update Aquatic"
+            },
+            {
+              "id": "d",
+              "text": "Caves & Cliffs"
+            }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Netherite arrived with the Nether Update in version 1.16, which also brought piglins and hoglins."
+        },
+        {
+          "prompt": "Which update added dolphins and turtles?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Buzzy Bees"
+            },
+            {
+              "id": "b",
+              "text": "Trails & Tales"
+            },
+            {
+              "id": "c",
+              "text": "Tricky Trials"
+            },
+            {
+              "id": "d",
+              "text": "Update Aquatic"
+            }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "The Update Aquatic in version 1.13 added dolphins, turtles, drowned and several sea creatures."
+        },
+        {
+          "prompt": "Which update added bees and honey blocks?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Buzzy Bees"
+            },
+            {
+              "id": "b",
+              "text": "Combat Update"
+            },
+            {
+              "id": "c",
+              "text": "The Wild"
+            },
+            {
+              "id": "d",
+              "text": "Village & Pillage"
+            }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Bees, beehives and honey blocks were introduced in the Buzzy Bees update, version 1.15."
+        },
+        {
+          "prompt": "Which update introduced camels and sniffers?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Caves & Cliffs"
+            },
+            {
+              "id": "b",
+              "text": "The Wild"
+            },
+            {
+              "id": "c",
+              "text": "Trails & Tales"
+            },
+            {
+              "id": "d",
+              "text": "Tricky Trials"
+            }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Camels and sniffers came with the Trails & Tales update in version 1.20."
+        },
+        {
+          "prompt": "Which update introduced elytra and shields?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Pretty Scary Update"
+            },
+            {
+              "id": "b",
+              "text": "Village & Pillage"
+            },
+            {
+              "id": "c",
+              "text": "Update Aquatic"
+            },
+            {
+              "id": "d",
+              "text": "Combat Update"
+            }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "The Combat Update in version 1.9 added both elytra for gliding and shields for blocking."
+        },
+        {
+          "prompt": "Which update introduced the Warden?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Caves & Cliffs"
+            },
+            {
+              "id": "b",
+              "text": "The Wild"
+            },
+            {
+              "id": "c",
+              "text": "Trails & Tales"
+            },
+            {
+              "id": "d",
+              "text": "Village & Pillage"
+            }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "The Wild in version 1.19 added the Warden, along with the deep dark biome and sculk blocks."
+        }
+      ]
+    },
+    {
+      "slug": "history-updates-mid-era-milestones",
+      "title": "Mid-Era Update Milestones",
+      "description": "Recall which mid-era update brought new mobs and blocks.",
+      "difficulty": "medium",
+      "cover": "stone",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which 2019 update added pillagers and villager professions?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Buzzy Bees"
+            },
+            {
+              "id": "b",
+              "text": "The Nether Update"
+            },
+            {
+              "id": "c",
+              "text": "Village & Pillage"
+            },
+            {
+              "id": "d",
+              "text": "Caves & Cliffs"
+            }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Village & Pillage in version 1.14 added pillagers, raids and villager jobs tied to job site blocks."
+        },
+        {
+          "prompt": "Which update first added axolotls and goats?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Caves & Cliffs Part One"
+            },
+            {
+              "id": "b",
+              "text": "Caves & Cliffs Part Two"
+            },
+            {
+              "id": "c",
+              "text": "The Wild"
+            },
+            {
+              "id": "d",
+              "text": "Trails & Tales"
+            }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Caves & Cliffs Part One in version 1.17 added axolotls and goats, along with the spyglass and glow squids."
+        },
+        {
+          "prompt": "Which update added piglins and hoglins to the Nether?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Village & Pillage"
+            },
+            {
+              "id": "b",
+              "text": "Update Aquatic"
+            },
+            {
+              "id": "c",
+              "text": "Combat Update"
+            },
+            {
+              "id": "d",
+              "text": "The Nether Update"
+            }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "The Nether Update in version 1.16 introduced piglins, hoglins, crimson and warped forests, and netherite."
+        },
+        {
+          "prompt": "Which update introduced frogs and allays?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Caves & Cliffs"
+            },
+            {
+              "id": "b",
+              "text": "The Wild"
+            },
+            {
+              "id": "c",
+              "text": "Buzzy Bees"
+            },
+            {
+              "id": "d",
+              "text": "Trails & Tales"
+            }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Frogs, tadpoles and allays all arrived with The Wild in version 1.19."
+        },
+        {
+          "prompt": "Which update introduced shulker boxes and totems of undying?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Exploration Update"
+            },
+            {
+              "id": "b",
+              "text": "Combat Update"
+            },
+            {
+              "id": "c",
+              "text": "Village & Pillage"
+            },
+            {
+              "id": "d",
+              "text": "Update Aquatic"
+            }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "The Exploration Update (1.11) added shulker boxes, totems of undying, vexes and vindicators."
+        },
+        {
+          "prompt": "Which update added riptide tridents?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Combat Update"
+            },
+            {
+              "id": "b",
+              "text": "Buzzy Bees"
+            },
+            {
+              "id": "c",
+              "text": "Update Aquatic"
+            },
+            {
+              "id": "d",
+              "text": "Caves & Cliffs"
+            }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Riptide tridents were added in the Update Aquatic, version 1.13, alongside the sea creatures."
+        }
+      ]
+    },
+    {
+      "slug": "history-updates-deep-history",
+      "title": "Minecraft's Deep Update History",
+      "description": "Test your knowledge of company milestones and the bigger world changes.",
+      "difficulty": "hard",
+      "cover": "obsidian",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which company acquired Mojang Studios in 2014?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Google"
+            },
+            {
+              "id": "b",
+              "text": "Sony"
+            },
+            {
+              "id": "c",
+              "text": "Microsoft"
+            },
+            {
+              "id": "d",
+              "text": "Apple"
+            }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Microsoft completed its acquisition of Mojang, the studio behind Minecraft, in late 2014."
+        },
+        {
+          "prompt": "In which year was the first full (1.0) release of Minecraft Java Edition?",
+          "options": [
+            {
+              "id": "a",
+              "text": "2009"
+            },
+            {
+              "id": "b",
+              "text": "2010"
+            },
+            {
+              "id": "c",
+              "text": "2012"
+            },
+            {
+              "id": "d",
+              "text": "2011"
+            }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Minecraft 1.0 was released in November 2011, after the earlier Classic release in 2009."
+        },
+        {
+          "prompt": "Which update extended the world height down to Y=-64 and up to Y=320?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Caves & Cliffs Part Two"
+            },
+            {
+              "id": "b",
+              "text": "Caves & Cliffs Part One"
+            },
+            {
+              "id": "c",
+              "text": "The Wild"
+            },
+            {
+              "id": "d",
+              "text": "Village & Pillage"
+            }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Caves & Cliffs Part Two in version 1.18 extended the world height, making deep caves and tall mountains possible."
+        },
+        {
+          "prompt": "Which update added the Nether's crimson and warped forests?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Update Aquatic"
+            },
+            {
+              "id": "b",
+              "text": "Pretty Scary Update"
+            },
+            {
+              "id": "c",
+              "text": "Trails & Tales"
+            },
+            {
+              "id": "d",
+              "text": "The Nether Update"
+            }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "The Nether Update in version 1.16 introduced the crimson and warped forest biomes."
+        },
+        {
+          "prompt": "Which update introduced trial chambers and the Breeze mob?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Trails & Tales"
+            },
+            {
+              "id": "b",
+              "text": "Caves & Cliffs Part One"
+            },
+            {
+              "id": "c",
+              "text": "Buzzy Bees"
+            },
+            {
+              "id": "d",
+              "text": "Tricky Trials"
+            }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Tricky Trials, released in June 2024 as version 1.21, added trial chambers, the Breeze and the mace."
+        },
+        {
+          "prompt": "Which update first added copper blocks?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Caves & Cliffs Part One"
+            },
+            {
+              "id": "b",
+              "text": "Village & Pillage"
+            },
+            {
+              "id": "c",
+              "text": "Caves & Cliffs Part Two"
+            },
+            {
+              "id": "d",
+              "text": "The Wild"
+            }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Copper and its oxidation stages were added in Caves & Cliffs Part One, version 1.17."
+        }
+      ]
+    }
+  ]
+}
