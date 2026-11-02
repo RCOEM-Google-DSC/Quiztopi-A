@@ -1,0 +1,251 @@
+{
+  "category": "speedrun-trivia",
+  "quizzes": [
+    {
+      "slug": "speedrun-trivia-any-percent-basics",
+      "title": "Any Percent Basics",
+      "description": "Learn the goal of an Any% run and the items every route depends on.",
+      "difficulty": "easy",
+      "cover": "planks",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "What is the goal of an Any% speedrun?",
+          "options": [
+            { "id": "a", "text": "Reach bedrock in the Overworld" },
+            { "id": "b", "text": "Defeat the Ender Dragon" },
+            { "id": "c", "text": "Collect every item in the game" },
+            { "id": "d", "text": "Build a fully powered beacon" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Any% ends when the Ender Dragon is defeated, using any method and skipping optional goals."
+        },
+        {
+          "prompt": "What is an Eye of Ender crafted from?",
+          "options": [
+            { "id": "a", "text": "A gold ingot and redstone dust" },
+            { "id": "b", "text": "A blaze rod and obsidian" },
+            { "id": "c", "text": "An ender pearl and blaze powder" },
+            { "id": "d", "text": "A diamond and an ender pearl" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "An Eye of Ender is crafted from one ender pearl and one blaze powder."
+        },
+        {
+          "prompt": "Which mob drops blaze rods?",
+          "options": [
+            { "id": "a", "text": "Blaze" },
+            { "id": "b", "text": "Ghast" },
+            { "id": "c", "text": "Wither Skeleton" },
+            { "id": "d", "text": "Zombified Piglin" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Blazes drop blaze rods when killed, and rods are crafted into blaze powder."
+        },
+        {
+          "prompt": "Which mob is the usual source of ender pearls?",
+          "options": [
+            { "id": "a", "text": "Blaze" },
+            { "id": "b", "text": "Ghast" },
+            { "id": "c", "text": "Wither" },
+            { "id": "d", "text": "Enderman" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Endermen sometimes drop an ender pearl when they are killed."
+        },
+        {
+          "prompt": "Which item is used to light a Nether portal?",
+          "options": [
+            { "id": "a", "text": "Flint and steel" },
+            { "id": "b", "text": "Water bucket" },
+            { "id": "c", "text": "Lava bucket" },
+            { "id": "d", "text": "Torch" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Right-clicking an obsidian portal frame with flint and steel lights the Nether portal."
+        },
+        {
+          "prompt": "Which pickaxe is the lowest tier that can mine obsidian?",
+          "options": [
+            { "id": "a", "text": "Stone pickaxe" },
+            { "id": "b", "text": "Iron pickaxe" },
+            { "id": "c", "text": "Gold pickaxe" },
+            { "id": "d", "text": "Diamond pickaxe" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Obsidian requires a diamond or netherite pickaxe to be mined."
+        }
+      ]
+    },
+    {
+      "slug": "speedrun-trivia-piglins-pearls-portals",
+      "title": "Piglins, Pearls and Portals",
+      "description": "Test the Nether and travel mechanics that save time on a route.",
+      "difficulty": "medium",
+      "cover": "dirt",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "What is the coordinate scaling between the Nether and the Overworld?",
+          "options": [
+            { "id": "a", "text": "1 to 1" },
+            { "id": "b", "text": "8 to 1" },
+            { "id": "c", "text": "4 to 1" },
+            { "id": "d", "text": "16 to 1" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "One block in the Nether corresponds to eight blocks in the Overworld, so travel uses an 8 to 1 ratio."
+        },
+        {
+          "prompt": "Which item do you offer to piglins to start a barter?",
+          "options": [
+            { "id": "a", "text": "Iron ingot" },
+            { "id": "b", "text": "Diamond" },
+            { "id": "c", "text": "Gold ingot" },
+            { "id": "d", "text": "Emerald" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Piglins accept gold ingots in exchange for a random selection of items, including ender pearls."
+        },
+        {
+          "prompt": "How much blaze powder does one blaze rod craft into?",
+          "options": [
+            { "id": "a", "text": "One" },
+            { "id": "b", "text": "Three" },
+            { "id": "c", "text": "Four" },
+            { "id": "d", "text": "Two" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "A single blaze rod crafts into two blaze powder."
+        },
+        {
+          "prompt": "What structure does a thrown Eye of Ender help you locate?",
+          "options": [
+            { "id": "a", "text": "Stronghold" },
+            { "id": "b", "text": "Village" },
+            { "id": "c", "text": "Ocean monument" },
+            { "id": "d", "text": "Woodland mansion" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "A thrown Eye of Ender floats toward the nearest stronghold, which holds the End portal."
+        },
+        {
+          "prompt": "In which dimensions does sleeping in a bed cause an explosion instead of setting your spawn?",
+          "options": [
+            { "id": "a", "text": "Only the Nether" },
+            { "id": "b", "text": "Both the Nether and the End" },
+            { "id": "c", "text": "Only the End" },
+            { "id": "d", "text": "Neither dimension" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Beds explode in both the Nether and the End because those dimensions have no usable bed spawns."
+        },
+        {
+          "prompt": "Which item can piglins give you through bartering that helps with fast travel?",
+          "options": [
+            { "id": "a", "text": "Diamond" },
+            { "id": "b", "text": "Emerald" },
+            { "id": "c", "text": "Ender pearl" },
+            { "id": "d", "text": "Iron ingot" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Ender pearls are one of the items piglins can return during a barter, and throwing one teleports you."
+        }
+      ]
+    },
+    {
+      "slug": "speedrun-trivia-end-fight-strongholds",
+      "title": "End Fight and Stronghold Facts",
+      "description": "Check your knowledge of the End dimension and the final dragon fight.",
+      "difficulty": "hard",
+      "cover": "obsidian",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "How much health does the Ender Dragon have?",
+          "options": [
+            { "id": "a", "text": "100 health points" },
+            { "id": "b", "text": "150 health points" },
+            { "id": "c", "text": "200 health points" },
+            { "id": "d", "text": "300 health points" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "The Ender Dragon has 200 health points, which is 100 hearts."
+        },
+        {
+          "prompt": "What do End Crystals do to the Ender Dragon during the fight?",
+          "options": [
+            { "id": "a", "text": "Freeze it in place" },
+            { "id": "b", "text": "Heal it" },
+            { "id": "c", "text": "Teleport it to the Overworld" },
+            { "id": "d", "text": "Shield it from all damage" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "End Crystals heal the Ender Dragon, so destroying them quickly is a key part of the fight."
+        },
+        {
+          "prompt": "What appears in the centre of the End island after the Ender Dragon is defeated?",
+          "options": [
+            { "id": "a", "text": "A Nether portal" },
+            { "id": "b", "text": "A bedrock pillar" },
+            { "id": "c", "text": "A beacon" },
+            { "id": "d", "text": "An exit portal" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Defeating the Ender Dragon causes an exit portal to appear in the centre of the End island."
+        },
+        {
+          "prompt": "What is the minimum number of obsidian blocks needed for a Nether portal frame?",
+          "options": [
+            { "id": "a", "text": "10" },
+            { "id": "b", "text": "8" },
+            { "id": "c", "text": "12" },
+            { "id": "d", "text": "14" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "The smallest Nether portal uses a 4 by 5 frame without corners, which takes 10 obsidian blocks."
+        },
+        {
+          "prompt": "How many Eyes of Ender are needed to fill every frame of a stronghold's End portal?",
+          "options": [
+            { "id": "a", "text": "8" },
+            { "id": "b", "text": "10" },
+            { "id": "c", "text": "12" },
+            { "id": "d", "text": "16" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "A stronghold End portal has twelve frames, and each one needs one Eye of Ender to activate."
+        },
+        {
+          "prompt": "In which Nether structure do blazes spawn?",
+          "options": [
+            { "id": "a", "text": "Bastion remnant" },
+            { "id": "b", "text": "Nether fortress" },
+            { "id": "c", "text": "Ruined portal" },
+            { "id": "d", "text": "Nether fossil" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Blazes spawn from spawners inside Nether fortresses, which is where blaze rods are collected."
+        }
+      ]
+    }
+  ]
+}
