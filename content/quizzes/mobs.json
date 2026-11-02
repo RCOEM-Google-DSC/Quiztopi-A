@@ -1,0 +1,251 @@
+{
+  "category": "mobs",
+  "quizzes": [
+    {
+      "slug": "mobs-friendly-faces",
+      "title": "Friendly Mobs Warm-Up",
+      "description": "Test what you know about the calm animals that roam the overworld.",
+      "difficulty": "easy",
+      "cover": "grass",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which friendly mob drops raw porkchop when it is killed?",
+          "options": [
+            { "id": "a", "text": "Cow" },
+            { "id": "b", "text": "Pig" },
+            { "id": "c", "text": "Sheep" },
+            { "id": "d", "text": "Chicken" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Pigs drop raw porkchop, which can be cooked in a furnace or smoker."
+        },
+        {
+          "prompt": "Which item do cows drop along with raw beef?",
+          "options": [
+            { "id": "a", "text": "Leather" },
+            { "id": "b", "text": "Bone" },
+            { "id": "c", "text": "Paper" },
+            { "id": "d", "text": "Gunpowder" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Cows drop leather and raw beef when they are killed."
+        },
+        {
+          "prompt": "Which mob lays eggs that can be thrown to hatch baby chickens?",
+          "options": [
+            { "id": "a", "text": "Cow" },
+            { "id": "b", "text": "Pig" },
+            { "id": "c", "text": "Sheep" },
+            { "id": "d", "text": "Chicken" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Chickens lay eggs, and a thrown egg has a small chance to hatch a baby chicken."
+        },
+        {
+          "prompt": "Which mob can be sheared to collect wool?",
+          "options": [
+            { "id": "a", "text": "Cow" },
+            { "id": "b", "text": "Llama" },
+            { "id": "c", "text": "Sheep" },
+            { "id": "d", "text": "Rabbit" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Only sheep give wool when they are sheared."
+        },
+        {
+          "prompt": "Which tameable mob is tamed by offering it bones?",
+          "options": [
+            { "id": "a", "text": "Cat" },
+            { "id": "b", "text": "Horse" },
+            { "id": "c", "text": "Parrot" },
+            { "id": "d", "text": "Wolf" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Wolves are tamed by offering bones, and once tamed they follow and guard their owner."
+        },
+        {
+          "prompt": "Which mob is tamed with raw fish and is known to scare away creepers?",
+          "options": [
+            { "id": "a", "text": "Cat" },
+            { "id": "b", "text": "Fox" },
+            { "id": "c", "text": "Rabbit" },
+            { "id": "d", "text": "Bee" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Cats are tamed with raw cod or raw salmon, and creepers flee from them."
+        }
+      ]
+    },
+    {
+      "slug": "mobs-hostile-hordes",
+      "title": "Hostile Mobs Showdown",
+      "description": "Recall the hostile mobs that come out to fight once darkness falls.",
+      "difficulty": "medium",
+      "cover": "stone",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which hostile mob hisses and then explodes after a short countdown?",
+          "options": [
+            { "id": "a", "text": "Zombie" },
+            { "id": "b", "text": "Skeleton" },
+            { "id": "c", "text": "Creeper" },
+            { "id": "d", "text": "Spider" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Creepers hiss before exploding, which damages nearby players and can destroy blocks."
+        },
+        {
+          "prompt": "What do Endermen sometimes drop when they die?",
+          "options": [
+            { "id": "a", "text": "Blaze rods" },
+            { "id": "b", "text": "Ender pearls" },
+            { "id": "c", "text": "Ghast tears" },
+            { "id": "d", "text": "Phantom membranes" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Endermen sometimes drop ender pearls, which are used to teleport and to craft Eyes of Ender."
+        },
+        {
+          "prompt": "Which Nether mob drops ghast tears when it is killed?",
+          "options": [
+            { "id": "a", "text": "Blaze" },
+            { "id": "b", "text": "Magma Cube" },
+            { "id": "c", "text": "Wither Skeleton" },
+            { "id": "d", "text": "Ghast" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Ghasts float through the Nether and drop ghast tears, which are used in regeneration potions."
+        },
+        {
+          "prompt": "What do skeletons drop when they are killed?",
+          "options": [
+            { "id": "a", "text": "Bones and arrows" },
+            { "id": "b", "text": "Rotten flesh" },
+            { "id": "c", "text": "String" },
+            { "id": "d", "text": "Gunpowder" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Skeletons drop bones and arrows, and bones can be used to tame wolves."
+        },
+        {
+          "prompt": "Which flying hostile mob appears when a player goes too long without sleeping?",
+          "options": [
+            { "id": "a", "text": "Bat" },
+            { "id": "b", "text": "Phantom" },
+            { "id": "c", "text": "Vex" },
+            { "id": "d", "text": "Drowned" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Phantoms spawn when a player goes too long without sleeping, and they swoop down from the sky."
+        },
+        {
+          "prompt": "Which boss is summoned by stacking soul sand or soul soil with wither skeleton skulls?",
+          "options": [
+            { "id": "a", "text": "Ender Dragon" },
+            { "id": "b", "text": "Elder Guardian" },
+            { "id": "c", "text": "Wither" },
+            { "id": "d", "text": "Warden" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Placing soul sand or soul soil in a T shape with three wither skeleton skulls on top summons the Wither."
+        }
+      ]
+    },
+    {
+      "slug": "mobs-rare-and-tricky",
+      "title": "Rare Mobs and Tricky Facts",
+      "description": "Dig into the lesser-known behavior of bosses, Nether mobs and rare encounters.",
+      "difficulty": "hard",
+      "cover": "obsidian",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "What effect do Shulker bullets apply when they hit a player?",
+          "options": [
+            { "id": "a", "text": "Slowness" },
+            { "id": "b", "text": "Poison" },
+            { "id": "c", "text": "Levitation" },
+            { "id": "d", "text": "Blindness" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Shulker bullets cause levitation, lifting the player into the air for a short time."
+        },
+        {
+          "prompt": "Which Nether mob is repelled by warped fungus?",
+          "options": [
+            { "id": "a", "text": "Strider" },
+            { "id": "b", "text": "Hoglin" },
+            { "id": "c", "text": "Piglin" },
+            { "id": "d", "text": "Blaze" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "Hoglins are repelled by warped fungus, so it can be used to keep them away."
+        },
+        {
+          "prompt": "What effect does an Elder Guardian apply to nearby players?",
+          "options": [
+            { "id": "a", "text": "Mining Fatigue" },
+            { "id": "b", "text": "Blindness" },
+            { "id": "c", "text": "Hunger" },
+            { "id": "d", "text": "Glowing" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Elder Guardians apply Mining Fatigue to nearby players, which slows down their mining."
+        },
+        {
+          "prompt": "Which item do piglins accept in bartering trades?",
+          "options": [
+            { "id": "a", "text": "Iron ingots" },
+            { "id": "b", "text": "Diamonds" },
+            { "id": "c", "text": "Emeralds" },
+            { "id": "d", "text": "Gold ingots" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Piglins accept gold ingots in bartering trades and hand back a random item."
+        },
+        {
+          "prompt": "What happens when lightning strikes a creeper?",
+          "options": [
+            { "id": "a", "text": "It is healed to full health" },
+            { "id": "b", "text": "It explodes instantly" },
+            { "id": "c", "text": "It becomes a charged creeper" },
+            { "id": "d", "text": "It turns into a zombie" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Lightning turns a creeper into a charged creeper, which has a stronger explosion."
+        },
+        {
+          "prompt": "Which object heals the Ender Dragon during the fight?",
+          "options": [
+            { "id": "a", "text": "End crystal" },
+            { "id": "b", "text": "Ender pearl" },
+            { "id": "c", "text": "Eye of Ender" },
+            { "id": "d", "text": "Dragon's breath" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "End crystals heal the Ender Dragon, so destroying them is a key part of the fight."
+        }
+      ]
+    }
+  ]
+}
