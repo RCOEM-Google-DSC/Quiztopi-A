@@ -1,0 +1,251 @@
+{
+  "category": "crafting",
+  "quizzes": [
+    {
+      "slug": "crafting-recipe-basics",
+      "title": "Crafting Recipe Basics",
+      "description": "Check your knowledge of the everyday recipes every player uses early on.",
+      "difficulty": "easy",
+      "cover": "grass",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "What size is the crafting grid on a crafting table?",
+          "options": [
+            { "id": "a", "text": "2 by 2" },
+            { "id": "b", "text": "3 by 3" },
+            { "id": "c", "text": "4 by 4" },
+            { "id": "d", "text": "5 by 5" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "A crafting table provides a 3 by 3 grid, which unlocks the larger recipes."
+        },
+        {
+          "prompt": "What size is the crafting grid in your player inventory?",
+          "options": [
+            { "id": "a", "text": "2 by 2" },
+            { "id": "b", "text": "1 by 1" },
+            { "id": "c", "text": "4 by 4" },
+            { "id": "d", "text": "5 by 5" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "The inventory grid is only 2 by 2, which is why bigger recipes need a crafting table."
+        },
+        {
+          "prompt": "What is the main ingredient used to make sticks?",
+          "options": [
+            { "id": "a", "text": "Cobblestone" },
+            { "id": "b", "text": "Iron ingots" },
+            { "id": "c", "text": "Planks" },
+            { "id": "d", "text": "Wool" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Two planks stacked vertically in the crafting grid make sticks."
+        },
+        {
+          "prompt": "What do you need to craft a wooden pickaxe?",
+          "options": [
+            { "id": "a", "text": "Stone and sticks" },
+            { "id": "b", "text": "Planks and sticks" },
+            { "id": "c", "text": "Iron ingots and sticks" },
+            { "id": "d", "text": "Logs and string" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "A wooden pickaxe uses planks for its head and sticks for its handle."
+        },
+        {
+          "prompt": "Which item goes on top of a stick to make torches?",
+          "options": [
+            { "id": "a", "text": "Redstone dust" },
+            { "id": "b", "text": "Glowstone dust" },
+            { "id": "c", "text": "Gunpowder" },
+            { "id": "d", "text": "Coal or charcoal" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Coal or charcoal placed above a stick in the crafting grid makes torches."
+        },
+        {
+          "prompt": "Which material is used to craft a chest?",
+          "options": [
+            { "id": "a", "text": "Planks" },
+            { "id": "b", "text": "Iron ingots" },
+            { "id": "c", "text": "Cobblestone" },
+            { "id": "d", "text": "Sand" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "A chest is made from planks arranged in a ring around an empty center square."
+        }
+      ]
+    },
+    {
+      "slug": "crafting-tools-and-tiers",
+      "title": "Tools and Mining Tiers",
+      "description": "Find out which tools unlock which blocks and what each tool is best at.",
+      "difficulty": "medium",
+      "cover": "stone",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Which pickaxe is required to mine diamond ore?",
+          "options": [
+            { "id": "a", "text": "Wooden pickaxe" },
+            { "id": "b", "text": "Stone pickaxe" },
+            { "id": "c", "text": "Iron pickaxe" },
+            { "id": "d", "text": "Golden pickaxe" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Diamond ore needs at least an iron pickaxe, and golden pickaxes are too weak for it."
+        },
+        {
+          "prompt": "What is the lowest tool tier that can mine iron ore?",
+          "options": [
+            { "id": "a", "text": "Wood" },
+            { "id": "b", "text": "Stone" },
+            { "id": "c", "text": "Gold" },
+            { "id": "d", "text": "Diamond" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "A stone pickaxe is the first tool able to mine iron ore."
+        },
+        {
+          "prompt": "Which tool is needed to mine obsidian?",
+          "options": [
+            { "id": "a", "text": "Iron pickaxe" },
+            { "id": "b", "text": "Stone pickaxe" },
+            { "id": "c", "text": "Golden shovel" },
+            { "id": "d", "text": "Diamond pickaxe" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Obsidian requires a diamond or netherite pickaxe, and a diamond pickaxe is the one listed here."
+        },
+        {
+          "prompt": "Which tool is best for chopping wood quickly?",
+          "options": [
+            { "id": "a", "text": "Axe" },
+            { "id": "b", "text": "Shovel" },
+            { "id": "c", "text": "Hoe" },
+            { "id": "d", "text": "Shears" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Axes are built to break wooden blocks much faster than other tools."
+        },
+        {
+          "prompt": "Which tool turns dirt into farmland so you can plant crops?",
+          "options": [
+            { "id": "a", "text": "Axe" },
+            { "id": "b", "text": "Sword" },
+            { "id": "c", "text": "Hoe" },
+            { "id": "d", "text": "Shovel" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "Using a hoe on dirt or grass tills it into farmland, which crops need."
+        },
+        {
+          "prompt": "Which tool material mines blocks quickly but wears out very fast?",
+          "options": [
+            { "id": "a", "text": "Gold" },
+            { "id": "b", "text": "Netherite" },
+            { "id": "c", "text": "Diamond" },
+            { "id": "d", "text": "Iron" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Gold tools have the highest mining speed of the common materials but the lowest durability."
+        }
+      ]
+    },
+    {
+      "slug": "crafting-advanced-smelting",
+      "title": "Advanced Smelting and Recipes",
+      "description": "Harder questions on furnaces, brewing stands and enchanting table recipes.",
+      "difficulty": "hard",
+      "cover": "obsidian",
+      "defaultTimeLimitSec": null,
+      "questions": [
+        {
+          "prompt": "Besides an item to cook, what does a furnace need before it can smelt anything?",
+          "options": [
+            { "id": "a", "text": "Redstone power" },
+            { "id": "b", "text": "Fuel" },
+            { "id": "c", "text": "Water" },
+            { "id": "d", "text": "A glass pane" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "A furnace burns fuel such as coal, charcoal or wood to power the smelting process."
+        },
+        {
+          "prompt": "What does sand become when it is smelted in a furnace?",
+          "options": [
+            { "id": "a", "text": "Gravel" },
+            { "id": "b", "text": "Dirt" },
+            { "id": "c", "text": "Clay" },
+            { "id": "d", "text": "Glass" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "Smelting sand in a furnace produces glass."
+        },
+        {
+          "prompt": "What does a raw iron item become after being smelted?",
+          "options": [
+            { "id": "a", "text": "Iron ingot" },
+            { "id": "b", "text": "Iron nugget" },
+            { "id": "c", "text": "Iron block" },
+            { "id": "d", "text": "Gold ingot" }
+          ],
+          "correct": "a",
+          "timeLimitSec": null,
+          "explanation": "Smelting raw iron in a furnace produces an iron ingot."
+        },
+        {
+          "prompt": "Which two ingredients are used to craft a brewing stand?",
+          "options": [
+            { "id": "a", "text": "Iron ingot and stick" },
+            { "id": "b", "text": "Gold ingot and planks" },
+            { "id": "c", "text": "Blaze rod and cobblestone" },
+            { "id": "d", "text": "Ender pearl and obsidian" }
+          ],
+          "correct": "c",
+          "timeLimitSec": null,
+          "explanation": "A brewing stand is crafted from one blaze rod and three cobblestone."
+        },
+        {
+          "prompt": "A smoker is designed to cook which kind of item faster than a regular furnace?",
+          "options": [
+            { "id": "a", "text": "Ores" },
+            { "id": "b", "text": "Wood" },
+            { "id": "c", "text": "Potions" },
+            { "id": "d", "text": "Food" }
+          ],
+          "correct": "d",
+          "timeLimitSec": null,
+          "explanation": "A smoker works like a furnace but cooks food faster."
+        },
+        {
+          "prompt": "Which of these is an ingredient in the enchanting table recipe?",
+          "options": [
+            { "id": "a", "text": "Iron ingot" },
+            { "id": "b", "text": "Obsidian" },
+            { "id": "c", "text": "Gold nugget" },
+            { "id": "d", "text": "Redstone dust" }
+          ],
+          "correct": "b",
+          "timeLimitSec": null,
+          "explanation": "An enchanting table is crafted with a book, two diamonds and four obsidian."
+        }
+      ]
+    }
+  ]
+}
