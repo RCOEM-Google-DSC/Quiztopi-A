@@ -1,30 +1,58 @@
-## Features
+# Quiztopi
 
-- Sign up, log in and log out (Supabase Auth)
-- Quiz listing with categories and difficulty levels
-- Normal mode and Hard mode (3 hearts)
-- Per-question timer
-- Result summary with correct and incorrect answers
-- Global leaderboard and per-quiz leaderboard, updated live (Supabase Realtime)
-- Profile page with attempt history, Game ID and skin
-- Quiz Builder and admin moderation
+A real-time quiz application built with Next.js and Supabase.
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend and server | Next.js (App Router), TypeScript, Tailwind CSS |
-| Backend services | Supabase (Auth, PostgreSQL, RLS, Realtime) |
+| Frontend & Server | Next.js (App Router), TypeScript |
+| Backend Services | Supabase (Auth, PostgreSQL, Realtime) |
 | Containers | Docker |
-| Registries | Docker Hub and GitHub Container Registry (GHCR) |
+| Registries | Docker Hub & GitHub Container Registry (GHCR) |
 | CI/CD | GitHub Actions |
-| Hosting | AWS EC2 (2 instances) behind an Application Load Balancer |
+| Hosting | AWS EC2 behind an Application Load Balancer |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- A [Supabase](https://supabase.com) project
+
+### Setup
+
+1. Clone the repository:
+   ```bash
+   git clone <repo-url>
+   cd Quiztopi-A
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Copy the environment template and fill in your Supabase credentials:
+   ```bash
+   cp .env.example .env.local
+   ```
+
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+5. Open [http://localhost:3000](http://localhost:3000).
+
+## Environment Variables
+
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Your Supabase anonymous/public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only service role key (bypasses RLS) |
 
 ## Team A
 
 Chaitanya Shah (Lead), Yash Kruplani, Khushi Jaiswal, Toshita Nawaghare, Shifa Akbari, Atharva Thakre, Savya Agrawal
-
-## Getting Started
-
-> Setup steps, architecture diagram and environment variable table will be added here.
-
