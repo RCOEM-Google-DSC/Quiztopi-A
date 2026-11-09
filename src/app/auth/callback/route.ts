@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { authService } from "@/lib/auth";
 
 /**
- * OAuth Callback Route Handler
- * Google OAuth and PKCE links redirect here with ?code=...
- * Exchanging the code creates a verified session cookie.
+ * OAuth & PKCE Verification Callback
+ * Google OAuth redirects back here with ?code=...
+ * Exchanging code establishes verified session cookies.
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -12,13 +12,13 @@ export async function GET(request: NextRequest) {
   const next = searchParams.get("next") || "/quizzes";
 
   if (code) {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
+    try {
+      await authService.exchangeCodeForSession(code);
       return NextResponse.redirect(new URL(next, origin));
+    } catch (err) {
+      console.error("OAuth exchange failed:", err);
     }
   }
 
-  // If error exchanging code, redirect to login with error
   return NextResponse.redirect(new URL("/login?error=oauth", origin));
 }
