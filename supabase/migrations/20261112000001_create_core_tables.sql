@@ -1,0 +1,33 @@
+-- Core tables: profiles, quizzes, questions
+
+create table public.profiles (
+  id           uuid primary key references auth.users (id) on delete cascade,
+  game_id      text unique,
+  display_name text,
+  role         text not null default 'player'
+               check (role in ('player', 'host', 'admin')),
+  created_at   timestamptz not null default now()
+);
+
+create table public.quizzes (
+  id                uuid primary key default gen_random_uuid(),
+  creator_id        uuid references public.profiles (id) on delete set null,
+  title             text not null check (btrim(title) <> ''),
+  description       text,
+  time_per_question integer not null default 30 check (time_per_question > 0),
+  is_published      boolean not null default false,
+  created_at        timestamptz not null default now()
+);
+
+create table public.questions (
+  id                uuid primary key default gen_random_uuid(),
+  quiz_id           uuid not null references public.quizzes (id) on delete cascade,
+  question_text     text not null check (btrim(question_text) <> ''),
+  -- e.g. [{"id": 1, "text": "Option A"}, {"id": 2, "text": "Option B"}]
+  options           jsonb not null
+                    check (jsonb_typeof(options) = 'array' and jsonb_array_length(options) >= 2),
+  correct_option_id integer not null,
+  order_index       integer not null check (order_index > 0),
+  points            integer not null default 100 check (points > 0),
+  unique (quiz_id, order_index)
+);
