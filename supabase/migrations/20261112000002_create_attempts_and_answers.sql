@@ -3,9 +3,12 @@
 
 create table public.quiz_attempts (
   id           uuid primary key default gen_random_uuid(),
-  quiz_id      uuid not null references public.quizzes (id) on delete cascade,
+  quiz_id      text not null references public.quizzes (id) on delete cascade,
   user_id      uuid not null references public.profiles (id) on delete cascade,
   score        integer not null default 0 check (score >= 0),
+  xp              integer not null default 0 check (xp >= 0),
+  total_questions integer not null default 0,
+  correct_count   integer not null default 0,
   completed_at timestamptz,
   created_at   timestamptz not null default now()
 );
