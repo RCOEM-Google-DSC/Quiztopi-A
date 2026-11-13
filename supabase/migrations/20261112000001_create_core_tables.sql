@@ -1,6 +1,6 @@
 -- Core tables: profiles, quizzes, questions
 
-create table public.profiles (
+create table if not exists public.profiles (
   id           uuid primary key references auth.users (id) on delete cascade,
   game_id      text unique,
   display_name text,
@@ -9,8 +9,13 @@ create table public.profiles (
   created_at   timestamptz not null default now()
 );
 
-create table public.quizzes (
-  id                uuid primary key default gen_random_uuid(),
+alter table public.profiles
+  add column if not exists game_id text unique,
+  add column if not exists role    text not null default 'player'
+      check (role in ('player', 'host', 'admin'));
+
+create table if not exists public.quizzes (
+  id                text primary key default gen_random_uuid()::text,
   creator_id        uuid references public.profiles (id) on delete set null,
   title             text not null check (btrim(title) <> ''),
   description       text,
@@ -19,9 +24,30 @@ create table public.quizzes (
   created_at        timestamptz not null default now()
 );
 
-create table public.questions (
+alter table public.quizzes
+  add column if not exists creator_id        uuid references public.profiles (id) on delete set null,
+  add column if not exists description       text,
+  add column if not exists time_per_question integer not null default 30,
+  add column if not exists is_published      boolean not null default false;
+
+-- Add defaults so quizzes created from the API can be inserted.
+alter table public.quizzes
+  alter column id set default gen_random_uuid()::text;
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'quizzes' and column_name = 'category') then
+    alter table public.quizzes alter column category set default 'General';
+  end if;
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'quizzes' and column_name = 'difficulty') then
+    alter table public.quizzes alter column difficulty set default 'Medium';
+  end if;
+end $$;
+
+create table if not exists public.questions (
   id                uuid primary key default gen_random_uuid(),
-  quiz_id           uuid not null references public.quizzes (id) on delete cascade,
+  quiz_id           text not null references public.quizzes (id) on delete cascade,
   question_text     text not null check (btrim(question_text) <> ''),
   -- e.g. [{"id": 1, "text": "Option A"}, {"id": 2, "text": "Option B"}]
   options           jsonb not null
