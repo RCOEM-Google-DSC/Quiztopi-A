@@ -15,7 +15,7 @@ begin
       split_part(coalesce(new.email, ''), '@', 1),
       'player'
     ),
-    'PLAYER-' || upper(left(replace(new.id::text, '-', ''), 8)),
+    'PLAYER-' || upper(right(replace(new.id::text, '-', ''), 8)),
     'player'
   );
   return new;
