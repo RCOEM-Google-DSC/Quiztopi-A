@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/auth/guards";
+import { getAdminApiUser } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +52,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireAdmin();
+    const auth = await getAdminApiUser();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const { id } = await params;
     const supabase = await createClient();
 
@@ -65,7 +67,7 @@ export async function DELETE(
   } catch (err: any) {
     return NextResponse.json(
       { error: err?.message || "Forbidden: Admin required." },
-      { status: 403 }
+      { status: 500 }
     );
   }
 }

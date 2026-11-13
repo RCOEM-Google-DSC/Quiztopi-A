@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -66,20 +68,52 @@ export async function POST(
       };
     });
 
+    const now = new Date().toISOString();
+    const totalQuestions = questions.length;
+    const xp = score;
+
     // 3. Record attempt into quiz_attempts table (triggers realtime leaderboard)
     const { data: attempt, error: attemptError } = await supabase
       .from("quiz_attempts")
       .insert({
+        quiz_id: quizId,
         user_id: user.id,
         score,
-        completed_at: new Date().toISOString(),
+        xp,
+        total_questions: totalQuestions,
+        correct_count: correctCount,
+        completed_at: now,
       })
-      .select("id, score, created_at")
+      .select("id, score, xp, created_at")
       .single();
 
     if (attemptError) {
-      // If table insertion has an issue, still return calculated result
       console.warn("Attempt record warning:", attemptError.message);
+    }
+
+    // 4. Record individual question answers if attempt was saved
+    if (attempt?.id && breakdown.length > 0) {
+      const answerRows = breakdown
+        .filter((ans) => Boolean(ans.questionId))
+        .map((ans) => ({
+          attempt_id: attempt.id,
+          question_id: ans.questionId,
+          selected_option_id:
+            ans.selectedOptionId !== null && ans.selectedOptionId !== undefined
+              ? Number(ans.selectedOptionId)
+              : null,
+          is_correct: ans.isCorrect,
+        }));
+
+      if (answerRows.length > 0) {
+        const { error: ansError } = await supabase
+          .from("quiz_answers")
+          .insert(answerRows);
+
+        if (ansError) {
+          console.warn("Quiz answers recording warning:", ansError.message);
+        }
+      }
     }
 
     return NextResponse.json(
@@ -87,9 +121,10 @@ export async function POST(
         message: "Quiz submitted successfully",
         attemptId: attempt?.id ?? null,
         score,
+        xp,
         correctCount,
-        totalQuestions: questions.length,
-        percentage: Math.round((correctCount / questions.length) * 100),
+        totalQuestions,
+        percentage: totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0,
         timeTakenSeconds: timeTakenSeconds || 0,
         breakdown,
       },

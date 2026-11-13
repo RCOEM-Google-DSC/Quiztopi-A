@@ -60,7 +60,7 @@ export function CursorWell() {
         rawTarget instanceof Element
           ? rawTarget
           : (rawTarget as Node | null)?.parentElement instanceof Element
-          ? ((rawTarget as Node).parentElement as Element)
+          ? ((rawTarget as unknown as Node).parentElement as Element)
           : null;
 
       const cursorEl = target?.closest?.("[data-cursor]") ?? null;
