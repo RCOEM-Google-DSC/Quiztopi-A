@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { getQuizById } from "@/lib/quizzes";
 import { TimelineScrubber } from "@/components/TimelineScrubber";
 import { ElasticButton } from "@/components/ElasticButton";
@@ -17,6 +17,7 @@ export default function QuizRunnerPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [seconds, setSeconds] = useState(quiz ? quiz.timeMinutes * 60 : 300);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (!quiz) return;
@@ -55,7 +56,10 @@ export default function QuizRunnerPage() {
     }));
   };
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
     let correctCount = 0;
     quiz.questions.forEach((q) => {
       if (selectedAnswers[q.id] === q.correctAnswer) {
@@ -64,11 +68,37 @@ export default function QuizRunnerPage() {
     });
 
     const timeSpent = Math.max(1, Math.round(quiz.timeMinutes * 60 - seconds));
-    const earnedXp = Math.round((correctCount / quiz.questions.length) * quiz.xp);
+    let earnedXp = Math.round((correctCount / quiz.questions.length) * quiz.xp);
+    let attemptId = "";
 
-    router.push(
-      `/quizzes/${quiz.id}/result?score=${correctCount}&total=${quiz.questions.length}&xp=${earnedXp}&time=${timeSpent}`
-    );
+    try {
+      const response = await fetch(`/api/quizzes/${quiz.id}/submit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          answers: quiz.questions.map((q) => ({
+            questionId: String(q.id),
+            selectedOptionId:
+              selectedAnswers[q.id] !== undefined ? selectedAnswers[q.id] : null,
+          })),
+          timeTakenSeconds: timeSpent,
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data?.xp !== undefined) earnedXp = data.xp;
+        if (data?.correctCount !== undefined) correctCount = data.correctCount;
+        if (data?.attemptId) attemptId = data.attemptId;
+      }
+    } catch (err) {
+      console.warn("Backend quiz submission error, falling back to local:", err);
+    } finally {
+      const attemptQuery = attemptId ? `&attemptId=${encodeURIComponent(attemptId)}` : "";
+      router.push(
+        `/quizzes/${quiz.id}/result?score=${correctCount}&total=${quiz.questions.length}&xp=${earnedXp}&time=${timeSpent}${attemptQuery}`
+      );
+    }
   };
 
   return (
@@ -100,21 +130,21 @@ export default function QuizRunnerPage() {
           onSelect={(idx) => setCurrentIndex(idx)}
         />
 
-        <div className="mt-12 rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-black/40 p-6 sm:p-10 backdrop-blur-xl">
-          <div className="flex items-center justify-between text-xs text-white/50">
-            <span className="font-mono">
-              QUESTION {String(currentIndex + 1).padStart(2, "0")} / {String(quiz.questions.length).padStart(2, "0")}
+        <div className="mt-8 rounded-3xl border border-white/10 bg-white/[0.02] p-8 sm:p-12 backdrop-blur-xl">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-xs uppercase tracking-wider text-white/40">
+              Question {currentIndex + 1} of {quiz.questions.length}
             </span>
-            <span className="font-mono uppercase tracking-wider text-purple-400">
-              {quiz.difficulty}
+            <span className="font-mono text-xs text-white/40">
+              {isAnswered ? "Recorded" : "Awaiting input"}
             </span>
           </div>
 
-          <h2 className="mt-4 text-xl sm:text-2xl font-medium leading-snug text-white">
+          <h2 className="mt-4 text-xl sm:text-2xl font-medium tracking-tight text-white leading-relaxed">
             {currentQuestion.question}
           </h2>
 
-          <div className="mt-8 grid grid-cols-1 gap-3">
+          <div className="mt-8 space-y-3">
             {currentQuestion.options.map((option, optIdx) => {
               const isSelected = selectedAnswers[currentQuestion.id] === optIdx;
               const letter = String.fromCharCode(65 + optIdx);
@@ -150,7 +180,7 @@ export default function QuizRunnerPage() {
         <div className="mt-8 flex items-center justify-between">
           <button
             type="button"
-            disabled={currentIndex === 0}
+            disabled={currentIndex === 0 || isSubmitting}
             onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
             className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-3 text-xs font-medium text-white/70 transition-colors hover:border-white/30 hover:text-white disabled:pointer-events-none disabled:opacity-30"
           >
@@ -161,15 +191,19 @@ export default function QuizRunnerPage() {
           {currentIndex < quiz.questions.length - 1 ? (
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={() => setCurrentIndex((prev) => Math.min(quiz.questions.length - 1, prev + 1))}
-              className="flex items-center gap-2 rounded-full border border-white/20 bg-white px-5 py-3 text-xs font-semibold text-black transition-colors hover:bg-neutral-200"
+              className="flex items-center gap-2 rounded-full border border-white/20 bg-white px-5 py-3 text-xs font-semibold text-black transition-colors hover:bg-neutral-200 disabled:opacity-50"
             >
               <span>Next Question</span>
               <ChevronRight className="h-4 w-4" />
             </button>
           ) : (
             <ElasticButton onClick={handleFinish} tone="light">
-              Submit Cartridge
+              <span className="flex items-center gap-2">
+                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                <span>{isSubmitting ? "Submitting..." : "Submit Cartridge"}</span>
+              </span>
             </ElasticButton>
           )}
         </div>
