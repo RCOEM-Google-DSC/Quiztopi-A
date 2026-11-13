@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/auth/guards";
+import { getAdminApiUser } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +34,10 @@ export async function GET() {
  */
 export async function POST(request: Request) {
   try {
-    const admin = await requireAdmin();
+    const auth = await getAdminApiUser();
+    if (auth.errorResponse) return auth.errorResponse;
+    const admin = auth.admin;
+
     const body = await request.json();
     const { title, description, timePerQuestion, questions } = body;
 
@@ -83,7 +86,7 @@ export async function POST(request: Request) {
   } catch (err: any) {
     return NextResponse.json(
       { error: err?.message || "Failed to create quiz" },
-      { status: 403 }
+      { status: 500 }
     );
   }
 }
