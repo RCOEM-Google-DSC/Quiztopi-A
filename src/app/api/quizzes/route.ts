@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: quizError.message }, { status: 500 });
     }
 
-    // Insert questions if provided
+    // Insert questions if provided and check for errors
     if (Array.isArray(questions) && questions.length > 0) {
       const qRows = questions.map((q: any, idx: number) => ({
         quiz_id: quiz.id,
@@ -76,7 +76,18 @@ export async function POST(request: Request) {
         points: q.points || 100,
       }));
 
-      await supabase.from("questions").insert(qRows);
+      const { error: questionsError } = await supabase
+        .from("questions")
+        .insert(qRows);
+
+      if (questionsError) {
+        // Rollback created quiz to prevent empty orphaned quizzes
+        await supabase.from("quizzes").delete().eq("id", quiz.id);
+        return NextResponse.json(
+          { error: `Failed to insert quiz questions: ${questionsError.message}` },
+          { status: 500 }
+        );
+      }
     }
 
     return NextResponse.json(

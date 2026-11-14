@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { getQuizById } from "@/lib/quizzes";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ export async function POST(
     const body = await request.json();
     const { answers, timeTakenSeconds } = body;
 
+    // 1. Verify user session using SSR cookie client
     const supabase = await createClient();
     const {
       data: { user },
@@ -26,11 +28,22 @@ export async function POST(
       );
     }
 
-    // 1. Fetch questions from DB if present, or fallback to bookshelf catalog
-    const { data: dbQuestions } = await supabase
+    // 2. Use service-role client for DB mutations if key is available to avoid RLS lockouts
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+    const db =
+      serviceKey && !serviceKey.includes("placeholder")
+        ? createAdminClient(supabaseUrl, serviceKey, {
+            auth: { persistSession: false, autoRefreshToken: false },
+          })
+        : supabase;
+
+    // 3. Fetch questions from DB if present, or fallback to bookshelf catalog
+    const { data: dbQuestions } = await db
       .from("questions")
-      .select("id, correct_option_id, points")
-      .eq("quiz_id", quizId);
+      .select("id, order_index, correct_option_id, points")
+      .eq("quiz_id", quizId)
+      .order("order_index", { ascending: true });
 
     const localQuiz = getQuizById(quizId);
 
@@ -41,24 +54,26 @@ export async function POST(
       );
     }
 
-    // 2. Ensure quiz row exists in PostgreSQL so foreign key constraint is satisfied
-    const { data: existingQuiz } = await supabase
+    // 4. Ensure quiz row exists in PostgreSQL so foreign key constraint is satisfied
+    const { data: existingQuiz } = await db
       .from("quizzes")
       .select("id")
       .eq("id", quizId)
       .maybeSingle();
 
     if (!existingQuiz && localQuiz) {
-      await supabase.from("quizzes").upsert({
+      await db.from("quizzes").upsert({
         id: localQuiz.id,
         title: localQuiz.title,
         description: localQuiz.description,
-        time_per_question: Math.round((localQuiz.timeMinutes * 60) / Math.max(1, localQuiz.questions.length)),
+        time_per_question: Math.round(
+          (localQuiz.timeMinutes * 60) / Math.max(1, localQuiz.questions.length)
+        ),
         is_published: true,
       });
     }
 
-    // 3. Calculate score and XP securely server-side
+    // 5. Calculate score and XP securely server-side
     let score = 0;
     let correctCount = 0;
     let totalQuestions = 0;
@@ -70,48 +85,70 @@ export async function POST(
     }> = [];
 
     const answerSubmissions: Array<{
-      questionId: string;
+      questionId: string | number;
       selectedOptionId: number | string;
     }> = Array.isArray(answers) ? answers : [];
 
     if (dbQuestions && dbQuestions.length > 0) {
       totalQuestions = dbQuestions.length;
-      const correctMap = new Map<string, { correctId: number | string; points: number }>();
-      dbQuestions.forEach((q) => {
-        correctMap.set(q.id, {
-          correctId: q.correct_option_id,
-          points: q.points || 100,
-        });
+
+      // Index DB questions by both UUID and order_index (to fix the frontend "1", "2" id mismatch)
+      const questionById = new Map<string, any>();
+      const questionByOrder = new Map<string, any>();
+
+      dbQuestions.forEach((q, idx) => {
+        questionById.set(String(q.id), q);
+        questionByOrder.set(String(q.order_index ?? idx + 1), q);
+        questionByOrder.set(String(idx + 1), q);
       });
 
-      breakdown = answerSubmissions.map((ans) => {
-        const qData = correctMap.get(ans.questionId);
-        const isCorrect = qData ? String(ans.selectedOptionId) === String(qData.correctId) : false;
+      breakdown = answerSubmissions.map((ans, idx) => {
+        const qIdStr = String(ans.questionId);
+        // Look up by UUID first, then order_index, then zero-based position
+        const qData =
+          questionById.get(qIdStr) ||
+          questionByOrder.get(qIdStr) ||
+          questionByOrder.get(String(idx + 1));
+
+        const isCorrect = qData
+          ? String(ans.selectedOptionId) === String(qData.correct_option_id)
+          : false;
+
+        const points = qData?.points || 100;
         if (isCorrect) {
-          score += qData?.points || 100;
+          score += points;
           correctCount += 1;
         }
+
         return {
-          questionId: ans.questionId,
+          questionId: qData?.id || qIdStr,
           selectedOptionId: ans.selectedOptionId,
           isCorrect,
         };
       });
+
       xp = score;
     } else if (localQuiz) {
       totalQuestions = localQuiz.questions.length;
       const answerMap = new Map<string, number | string>();
-      answerSubmissions.forEach((a) => answerMap.set(String(a.questionId), a.selectedOptionId));
+      answerSubmissions.forEach((a, idx) => {
+        answerMap.set(String(a.questionId), a.selectedOptionId);
+        answerMap.set(String(idx + 1), a.selectedOptionId);
+      });
 
-      breakdown = localQuiz.questions.map((q) => {
-        const userChoice = answerMap.get(String(q.id));
+      breakdown = localQuiz.questions.map((q, idx) => {
+        const userChoice =
+          answerMap.get(String(q.id)) ?? answerMap.get(String(idx + 1));
+
         const isCorrect =
           userChoice !== undefined &&
           userChoice !== null &&
           Number(userChoice) === Number(q.correctAnswer);
+
         if (isCorrect) {
           correctCount += 1;
         }
+
         return {
           questionId: String(q.id),
           selectedOptionId: userChoice ?? null,
@@ -119,14 +156,16 @@ export async function POST(
         };
       });
 
-      xp = Math.round((correctCount / Math.max(1, localQuiz.questions.length)) * localQuiz.xp);
+      xp = Math.round(
+        (correctCount / Math.max(1, localQuiz.questions.length)) * localQuiz.xp
+      );
       score = xp;
     }
 
     const now = new Date().toISOString();
 
-    // 4. Record attempt into quiz_attempts table (triggers realtime leaderboard)
-    const { data: attempt, error: attemptError } = await supabase
+    // 6. Record attempt into quiz_attempts table (triggers realtime leaderboard)
+    const { data: attempt, error: attemptError } = await db
       .from("quiz_attempts")
       .insert({
         quiz_id: quizId,
@@ -144,7 +183,7 @@ export async function POST(
       console.warn("Attempt record warning:", attemptError.message);
     }
 
-    // 5. Record individual question answers if attempt was saved and questions exist in DB
+    // 7. Record individual question answers if attempt was saved
     if (attempt?.id && dbQuestions && dbQuestions.length > 0 && breakdown.length > 0) {
       const answerRows = breakdown
         .filter((ans) => Boolean(ans.questionId))
@@ -159,7 +198,7 @@ export async function POST(
         }));
 
       if (answerRows.length > 0) {
-        const { error: ansError } = await supabase
+        const { error: ansError } = await db
           .from("quiz_answers")
           .insert(answerRows);
 
@@ -177,7 +216,8 @@ export async function POST(
         xp,
         correctCount,
         totalQuestions,
-        percentage: totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0,
+        percentage:
+          totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0,
         timeTakenSeconds: timeTakenSeconds || 0,
         breakdown,
       },

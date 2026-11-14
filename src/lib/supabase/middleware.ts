@@ -25,8 +25,34 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // Refresh the session so it doesn't expire
-  await supabase.auth.getUser();
+  // Refresh user session token
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const pathname = request.nextUrl.pathname;
+
+  // Protect pages requiring active authentication session
+  const isProtectedPage =
+    pathname.startsWith("/quizzes/") ||
+    pathname === "/quizzes" ||
+    pathname.startsWith("/leaderboard") ||
+    pathname.startsWith("/profile") ||
+    pathname.startsWith("/admin");
+
+  if (!user && isProtectedPage) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // Redirect already authenticated users away from auth flip cards
+  if (user && (pathname === "/login" || pathname === "/signup")) {
+    const homeUrl = request.nextUrl.clone();
+    homeUrl.pathname = "/";
+    return NextResponse.redirect(homeUrl);
+  }
 
   return supabaseResponse;
 }
