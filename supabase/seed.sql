@@ -1,13 +1,10 @@
-insert into public.quizzes (id, title, category, difficulty, xp_reward) values
-  ('drag-jvm', 'JVM Garbage Collection Internals', 'Runtime Systems', 'Advanced', 450),
-  ('skew-dsa', 'Advanced Graph Algorithms & Flow', 'Computer Science', 'Hard', 550),
-  ('repel-cpp', 'Modern C++20 Memory Safety & Concepts', 'Low-Level Systems', 'Expert', 600),
-  ('dive-systems', 'Raft Consensus & Distributed Storage', 'Distributed Systems', 'Expert', 650),
-  ('magnify-web', 'HTTP/3 QUIC Multiplexing & Networking', 'Web Architecture', 'Medium', 400),
-  ('rust-lifetimes', 'Rust Borrow Checker & Async Lifetimes', 'Systems Programming', 'Expert', 500),
-  ('prism-webgl', 'Prism Spectral Shader Pipelines', 'Graphics & GPU', 'Advanced', 700),
-  ('system-heuristics', 'High-Scale Cache Stampede Mitigation', 'Systems Architecture', 'Master', 750)
-on conflict (id) do nothing;
+-- 12 demo users with profiles.
+--
+-- Single source of truth for the seeded data:
+--   quiz content ....... seed_quiz_content.sql
+--   demo attempts ...... seed_attempts.sql (feeds the real leaderboard)
+-- (The Wave-1 quizzes / leaderboard_entries seed blocks were removed with
+-- the Wave-1 tables in migration 20261214000002.)
 
 do $$
 declare
@@ -40,57 +37,39 @@ begin
     (u_vikram, 'vikram@quizcraft.dev', crypt('Password123!', gen_salt('bf')), now(), '{"display_name": "Vikram"}'::jsonb)
   on conflict (id) do nothing;
 
-  insert into public.profiles (id, display_name, avatar_url)
+  insert into public.profiles (id, display_name, avatar_url, game_id)
   values
-    (u_kanishk, 'Kanishk', null),
-    (u_mahi, 'Mahi', null),
-    (u_vedant, 'Vedant', null),
-    (u_yash, 'Yash (You)', null),
-    (u_rushabh, 'Rushabh', null),
-    (u_aarav, 'Aarav', null),
-    (u_ananya, 'Ananya', null),
-    (u_dev, 'Dev', null),
-    (u_priya, 'Priya', null),
-    (u_rohan, 'Rohan', null),
-    (u_sneha, 'Sneha', null),
-    (u_vikram, 'Vikram', null)
-  on conflict (id) do update set display_name = excluded.display_name;
-
-  insert into public.leaderboard_entries (user_id, total_xp, accuracy, cartridges_completed, updated_at)
-  values
-    (u_kanishk, 4820, 96.00, 24, now() - interval '2 minutes'),
-    (u_mahi, 4560, 93.00, 22, now() - interval '5 minutes'),
-    (u_vedant, 4210, 91.00, 20, now() - interval '12 minutes'),
-    (u_yash, 4050, 89.00, 18, now() - interval '15 minutes'),
-    (u_rushabh, 3890, 87.00, 17, now() - interval '25 minutes'),
-    (u_aarav, 3620, 85.00, 15, now() - interval '40 minutes'),
-    (u_ananya, 3410, 84.00, 14, now() - interval '1 hour'),
-    (u_dev, 3120, 82.00, 12, now() - interval '2 hours'),
-    (u_priya, 2850, 80.00, 11, now() - interval '3 hours'),
-    (u_rohan, 2540, 78.00, 10, now() - interval '4 hours'),
-    (u_sneha, 2210, 75.00, 8, now() - interval '6 hours'),
-    (u_vikram, 1890, 73.00, 7, now() - interval '10 hours')
-  on conflict (user_id) do update set
-    total_xp = excluded.total_xp,
-    accuracy = excluded.accuracy,
-    cartridges_completed = excluded.cartridges_completed,
-    updated_at = excluded.updated_at;
+    (u_kanishk, 'Kanishk', null, 'PLAYER-00000001'),
+    (u_mahi, 'Mahi', null, 'PLAYER-00000002'),
+    (u_vedant, 'Vedant', null, 'PLAYER-00000003'),
+    (u_yash, 'Yash (You)', null, 'PLAYER-00000004'),
+    (u_rushabh, 'Rushabh', null, 'PLAYER-00000005'),
+    (u_aarav, 'Aarav', null, 'PLAYER-00000006'),
+    (u_ananya, 'Ananya', null, 'PLAYER-00000007'),
+    (u_dev, 'Dev', null, 'PLAYER-00000008'),
+    (u_priya, 'Priya', null, 'PLAYER-00000009'),
+    (u_rohan, 'Rohan', null, 'PLAYER-00000010'),
+    (u_sneha, 'Sneha', null, 'PLAYER-00000011'),
+    (u_vikram, 'Vikram', null, 'PLAYER-00000012')
+  on conflict (id) do update set
+    display_name = excluded.display_name,
+    game_id = excluded.game_id;
 exception
   when foreign_key_violation then
-    insert into public.profiles (id, display_name, avatar_url)
+    insert into public.profiles (id, display_name, avatar_url, game_id)
     values
-      (u_kanishk, 'Kanishk', null),
-      (u_mahi, 'Mahi', null),
-      (u_vedant, 'Vedant', null),
-      (u_yash, 'Yash (You)', null),
-      (u_rushabh, 'Rushabh', null),
-      (u_aarav, 'Aarav', null),
-      (u_ananya, 'Ananya', null),
-      (u_dev, 'Dev', null),
-      (u_priya, 'Priya', null),
-      (u_rohan, 'Rohan', null),
-      (u_sneha, 'Sneha', null),
-      (u_vikram, 'Vikram', null)
+      (u_kanishk, 'Kanishk', null, 'PLAYER-00000001'),
+      (u_mahi, 'Mahi', null, 'PLAYER-00000002'),
+      (u_vedant, 'Vedant', null, 'PLAYER-00000003'),
+      (u_yash, 'Yash (You)', null, 'PLAYER-00000004'),
+      (u_rushabh, 'Rushabh', null, 'PLAYER-00000005'),
+      (u_aarav, 'Aarav', null, 'PLAYER-00000006'),
+      (u_ananya, 'Ananya', null, 'PLAYER-00000007'),
+      (u_dev, 'Dev', null, 'PLAYER-00000008'),
+      (u_priya, 'Priya', null, 'PLAYER-00000009'),
+      (u_rohan, 'Rohan', null, 'PLAYER-00000010'),
+      (u_sneha, 'Sneha', null, 'PLAYER-00000011'),
+      (u_vikram, 'Vikram', null, 'PLAYER-00000012')
     on conflict (id) do nothing;
 end;
 $$;
