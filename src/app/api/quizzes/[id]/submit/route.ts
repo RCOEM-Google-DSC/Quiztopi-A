@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getQuizById } from "@/lib/quizzes";
 
 export const dynamic = "force-dynamic";
@@ -26,8 +27,13 @@ export async function POST(
       );
     }
 
+    // All grading reads and score writes go through the service-role client:
+    // the browser (and the user JWT) can no longer read correct_option_id or
+    // insert score rows directly -- only this server can.
+    const admin = createAdminClient();
+
     // 1. Fetch questions from DB if present, or fallback to bookshelf catalog
-    const { data: dbQuestions } = await supabase
+    const { data: dbQuestions } = await admin
       .from("questions")
       .select("id, correct_option_id, points")
       .eq("quiz_id", quizId);
@@ -41,21 +47,28 @@ export async function POST(
       );
     }
 
-    // 2. Ensure quiz row exists in PostgreSQL so foreign key constraint is satisfied
-    const { data: existingQuiz } = await supabase
+    // 2. Ensure quiz row exists in PostgreSQL so foreign key constraint is satisfied.
+    //    (Service role: the old user-client upsert silently failed the
+    //    "creator_id = auth.uid()" RLS check for catalog quizzes, which then
+    //    lost the attempt through a foreign key violation.)
+    const { data: existingQuiz } = await admin
       .from("quizzes")
       .select("id")
       .eq("id", quizId)
       .maybeSingle();
 
     if (!existingQuiz && localQuiz) {
-      await supabase.from("quizzes").upsert({
+      const { error: quizUpsertError } = await admin.from("quizzes").upsert({
         id: localQuiz.id,
         title: localQuiz.title,
         description: localQuiz.description,
         time_per_question: Math.round((localQuiz.timeMinutes * 60) / Math.max(1, localQuiz.questions.length)),
         is_published: true,
       });
+
+      if (quizUpsertError) {
+        console.error("Quiz bootstrap upsert failed:", quizUpsertError.message);
+      }
     }
 
     // 3. Calculate score and XP securely server-side
@@ -125,8 +138,10 @@ export async function POST(
 
     const now = new Date().toISOString();
 
-    // 4. Record attempt into quiz_attempts table (triggers realtime leaderboard)
-    const { data: attempt, error: attemptError } = await supabase
+    // 4. Record attempt into quiz_attempts table (triggers realtime leaderboard).
+    //    Service role only: direct client inserts are revoked at the RLS layer
+    //    so no one can fake scores outside this route.
+    const { data: attempt, error: attemptError } = await admin
       .from("quiz_attempts")
       .insert({
         quiz_id: quizId,
@@ -140,8 +155,10 @@ export async function POST(
       .select("id, score, xp, created_at")
       .single();
 
+    const saved = Boolean(attempt?.id) && !attemptError;
+
     if (attemptError) {
-      console.warn("Attempt record warning:", attemptError.message);
+      console.error("Attempt record failed:", attemptError.message);
     }
 
     // 5. Record individual question answers if attempt was saved and questions exist in DB
@@ -159,12 +176,12 @@ export async function POST(
         }));
 
       if (answerRows.length > 0) {
-        const { error: ansError } = await supabase
+        const { error: ansError } = await admin
           .from("quiz_answers")
           .insert(answerRows);
 
         if (ansError) {
-          console.warn("Quiz answers recording warning:", ansError.message);
+          console.error("Quiz answers recording failed:", ansError.message);
         }
       }
     }
@@ -173,6 +190,7 @@ export async function POST(
       {
         message: "Quiz submitted successfully",
         attemptId: attempt?.id ?? null,
+        saved,
         score,
         xp,
         correctCount,
