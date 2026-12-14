@@ -39,9 +39,19 @@ export async function POST(request: NextRequest) {
             { status: 400 }
           );
         }
-        if (typeof password !== "string" || password.length < 6) {
+        if (typeof password !== "string" || password.length < 8) {
           return NextResponse.json(
-            { error: "Password must be at least 6 characters." },
+            { error: "Password must be at least 8 characters long." },
+            { status: 400 }
+          );
+        }
+        if (
+          !/[A-Za-z]/.test(password) ||
+          !/[0-9]/.test(password) ||
+          !/[^A-Za-z0-9]/.test(password)
+        ) {
+          return NextResponse.json(
+            { error: "Password must contain at least one letter, one number, and one special character." },
             { status: 400 }
           );
         }

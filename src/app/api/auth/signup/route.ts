@@ -14,9 +14,21 @@ export async function POST(request: Request) {
       );
     }
 
-    if (typeof password !== "string" || password.length < 6) {
+    // Same rule the sign-up form enforces (src/app/(auth)/actions.ts):
+    // 8+ characters with at least one letter, one number, one special character.
+    if (typeof password !== "string" || password.length < 8) {
       return NextResponse.json(
-        { error: "Password must be at least 6 characters long." },
+        { error: "Password must be at least 8 characters long." },
+        { status: 400 }
+      );
+    }
+    if (
+      !/[A-Za-z]/.test(password) ||
+      !/[0-9]/.test(password) ||
+      !/[^A-Za-z0-9]/.test(password)
+    ) {
+      return NextResponse.json(
+        { error: "Password must contain at least one letter, one number, and one special character." },
         { status: 400 }
       );
     }
