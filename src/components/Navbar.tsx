@@ -66,7 +66,7 @@ export default function Navbar() {
           <Link href="/" className="text-sm font-medium text-white transition-colors">
             Home
           </Link>
-          <Link href="/#shelf-section" className="text-sm font-medium text-zinc-400 hover:text-white transition-colors">
+          <Link href="/quizzes" className="text-sm font-medium text-zinc-400 hover:text-white transition-colors">
             Quizzes
           </Link>
           <Link href="/leaderboard" className="text-sm font-medium text-zinc-400 hover:text-white transition-colors">
@@ -136,7 +136,7 @@ export default function Navbar() {
               Home
             </Link>
             <Link
-              href="/#shelf-section"
+              href="/quizzes"
               onClick={() => setIsOpen(false)}
               className="rounded-xl px-3 py-2 text-base font-medium text-zinc-300 hover:bg-white/5"
             >

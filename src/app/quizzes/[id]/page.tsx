@@ -38,7 +38,7 @@ export default function QuizRunnerPage() {
       <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
         <h1 className="text-3xl font-semibold text-white">Quiz Cartridge Not Found</h1>
         <p className="mt-3 text-sm text-white/50">The requested quiz cartridge is not in the shelf.</p>
-        <Link href="/#shelf-section" className="mt-6">
+        <Link href="/quizzes" className="mt-6">
           <ElasticButton>Back to shelf</ElasticButton>
         </Link>
       </main>
@@ -106,7 +106,7 @@ export default function QuizRunnerPage() {
       <div className="mx-auto max-w-4xl">
         <div className="flex items-center justify-between">
           <Link
-            href="/#shelf-section"
+            href="/quizzes"
             data-cursor="SHELF"
             className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-white/80 transition-colors hover:border-white/30 hover:text-white"
           >
