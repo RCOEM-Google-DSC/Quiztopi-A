@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { cookies } from "next/headers";
 import { authService } from "@/lib/auth";
 import { sanitizeRedirect } from "@/lib/auth/safeRedirect";
 
@@ -16,7 +17,19 @@ export async function GET(request: NextRequest) {
   if (code) {
     try {
       await authService.exchangeCodeForSession(code);
-      return NextResponse.redirect(new URL(next, origin));
+
+      const response = NextResponse.redirect(new URL(next, origin));
+
+      // IMPORTANT: copy the session cookies onto the redirect response
+      // explicitly. Cookie writes through the next/headers store can be lost
+      // on redirect responses -- which logs the user out immediately after an
+      // otherwise successful exchange (navbar keeps showing "Sign in").
+      const store = await cookies();
+      for (const cookie of store.getAll()) {
+        response.cookies.set(cookie);
+      }
+
+      return response;
     } catch (err) {
       console.error("OAuth exchange failed:", err);
     }
