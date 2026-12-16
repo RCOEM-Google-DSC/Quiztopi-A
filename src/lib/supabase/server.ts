@@ -17,9 +17,12 @@ export async function createClient() {
             cookiesToSet.forEach(({ name, value, options }) =>
               cookieStore.set(name, value, options)
             );
-          } catch {
-            // The `setAll` method was called from a Server Component.
-            // This can be ignored if you have middleware refreshing sessions.
+          } catch (error) {
+            // Server Components cannot write cookies (middleware refreshes
+            // sessions there) -- but any other write failure must be visible:
+            // silently dropping cookies loses OAuth PKCE code verifiers and
+            // session tokens, which logs users out right after sign-in.
+            console.error("supabase cookie write failed:", error);
           }
         },
       },
