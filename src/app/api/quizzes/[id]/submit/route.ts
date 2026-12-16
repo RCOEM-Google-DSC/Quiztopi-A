@@ -14,6 +14,15 @@ export async function POST(
     const body = await request.json();
     const { answers, timeTakenSeconds } = body;
 
+    // timeTakenSeconds is client-reported: store it for analytics only,
+    // never for scoring (anti-cheat policy). Sanitize before the DB write.
+    const timeTaken =
+      typeof timeTakenSeconds === "number" &&
+      Number.isFinite(timeTakenSeconds) &&
+      timeTakenSeconds >= 0
+        ? Math.min(Math.floor(timeTakenSeconds), 86400)
+        : null;
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -151,6 +160,7 @@ export async function POST(
         total_questions: totalQuestions,
         correct_count: correctCount,
         completed_at: now,
+        time_taken_seconds: timeTaken,
       })
       .select("id, score, xp, created_at")
       .single();
@@ -196,7 +206,7 @@ export async function POST(
         correctCount,
         totalQuestions,
         percentage: totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0,
-        timeTakenSeconds: timeTakenSeconds || 0,
+        timeTakenSeconds: timeTaken ?? 0,
         breakdown,
       },
       { status: 200 }
