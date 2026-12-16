@@ -24,7 +24,7 @@ function ResultContent() {
     <main className="min-h-screen bg-[#0b0a09] text-white px-6 pt-20 pb-24">
       <div className="mx-auto max-w-4xl">
         <Link
-          href="/#shelf-section"
+          href="/quizzes"
           data-cursor="SHELF"
           className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-white/80 transition-colors hover:border-white/30 hover:text-white"
         >

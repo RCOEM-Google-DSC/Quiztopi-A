@@ -1,13 +1,8 @@
-export interface MiniQuiz {
-  question: string;
-  options: string[];
-  correctAnswer: number;
-}
-
 export interface CarouselCardData {
   id: string;
   title: string;
   subtitle: string;
+  description: string;
   vol: string;
   xp: number;
   tag: string;
@@ -26,14 +21,18 @@ export interface CarouselCardData {
   responsiveVisibility: string;
   isMobileCard: boolean;
   depth: number;
-  miniQuiz: MiniQuiz;
 }
+
+const UNIFORM_CARD_WIDTH = "clamp(8.5rem, 11.5vw, 10.5rem)";
+const UNIFORM_CARD_HEIGHT = "clamp(11.5rem, 15.5vw, 14.5rem)";
 
 export const CAROUSEL_CARDS: CarouselCardData[] = [
   {
     id: "java",
     title: "JAVA",
     subtitle: "STREAMS & GC BARRIERS",
+    description:
+      "Covers JVM garbage collection internals, colored pointers, load barriers, and high-throughput stream pipelines.",
     vol: "VOL. 01",
     xp: 450,
     tag: "ZGC ENGINE",
@@ -47,21 +46,18 @@ export const CAROUSEL_CARDS: CarouselCardData[] = [
     staticLeft: "8.4%",
     staticTop: "59.5%",
     finalRotation: -11,
-    width: "clamp(8rem, 13vw, 12rem)",
-    height: "clamp(11rem, 18vw, 16rem)",
+    width: UNIFORM_CARD_WIDTH,
+    height: UNIFORM_CARD_HEIGHT,
     responsiveVisibility: "block",
     isMobileCard: true,
     depth: 0.7,
-    miniQuiz: {
-      question: "Which collector uses colored pointers and load barriers?",
-      options: ["ZGC", "G1GC", "ParallelGC"],
-      correctAnswer: 0,
-    },
   },
   {
     id: "prism",
     title: "PRISM",
     subtitle: "SPECTRAL RUNTIME",
+    description:
+      "Explores GPU shader pipelines, chromatic dispersion passes, and real-time rendering optimizations.",
     vol: "VOL. 04",
     xp: 700,
     tag: "HOLOGRAPHIC",
@@ -75,21 +71,18 @@ export const CAROUSEL_CARDS: CarouselCardData[] = [
     staticLeft: "37.8%",
     staticTop: "55.8%",
     finalRotation: 6,
-    width: "clamp(7.5rem, 10vw, 9.5rem)",
-    height: "clamp(9.5rem, 13vw, 12rem)",
+    width: UNIFORM_CARD_WIDTH,
+    height: UNIFORM_CARD_HEIGHT,
     responsiveVisibility: "hidden md:block",
     isMobileCard: false,
     depth: 0.9,
-    miniQuiz: {
-      question: "How does prism refraction avoid matrix stalls in WebGL?",
-      options: ["Single-pass chromatic split shaders", "Multiple scene render passes", "CPU pixel projection"],
-      correctAnswer: 0,
-    },
   },
   {
     id: "http3",
     title: "HTTP/3",
     subtitle: "QUIC MULTIPLEXING",
+    description:
+      "Tests your grasp of QUIC transport over UDP, zero-RTT handshakes, and modern web multiplexing.",
     vol: "VOL. 06",
     xp: 400,
     tag: "SIGNAL",
@@ -103,21 +96,18 @@ export const CAROUSEL_CARDS: CarouselCardData[] = [
     staticLeft: "92%",
     staticTop: "40%",
     finalRotation: -8,
-    width: "clamp(8rem, 12.5vw, 11.5rem)",
-    height: "clamp(11.5rem, 17vw, 15.5rem)",
+    width: UNIFORM_CARD_WIDTH,
+    height: UNIFORM_CARD_HEIGHT,
     responsiveVisibility: "hidden md:block",
     isMobileCard: false,
     depth: 0.85,
-    miniQuiz: {
-      question: "What transport protocol underpins HTTP/3?",
-      options: ["UDP via QUIC", "TCP TLS 1.3", "SCTP dual-stream"],
-      correctAnswer: 0,
-    },
   },
   {
     id: "cpp20",
     title: "C++20",
     subtitle: "ZERO-COST CONCEPTS",
+    description:
+      "Focuses on compile-time concepts, requires clauses, ranges, and zero-overhead template abstractions.",
     vol: "VOL. 03",
     xp: 600,
     tag: "STD::20",
@@ -131,21 +121,18 @@ export const CAROUSEL_CARDS: CarouselCardData[] = [
     staticLeft: "25.6%",
     staticTop: "76.8%",
     finalRotation: 9,
-    width: "clamp(8.5rem, 11.5vw, 10.5rem)",
-    height: "clamp(11rem, 15vw, 14rem)",
+    width: UNIFORM_CARD_WIDTH,
+    height: UNIFORM_CARD_HEIGHT,
     responsiveVisibility: "block",
     isMobileCard: true,
     depth: 0.8,
-    miniQuiz: {
-      question: "What does the C++20 'requires' clause enforce?",
-      options: ["Compile-time concept constraints", "Runtime pointer assertions", "Dynamic type verification"],
-      correctAnswer: 0,
-    },
   },
   {
     id: "raft",
     title: "RAFT",
     subtitle: "CONSENSUS STATE",
+    description:
+      "Dives into distributed consensus, leader election, log replication, and fault-tolerant state machines.",
     vol: "VOL. 05",
     xp: 650,
     tag: "DISTRIBUTED",
@@ -159,21 +146,18 @@ export const CAROUSEL_CARDS: CarouselCardData[] = [
     staticLeft: "51.7%",
     staticTop: "84.6%",
     finalRotation: 6,
-    width: "clamp(8rem, 11vw, 10rem)",
-    height: "clamp(11rem, 14.5vw, 13.5rem)",
+    width: UNIFORM_CARD_WIDTH,
+    height: UNIFORM_CARD_HEIGHT,
     responsiveVisibility: "block",
     isMobileCard: true,
     depth: 0.6,
-    miniQuiz: {
-      question: "Which RPC starts a leader election round in Raft?",
-      options: ["RequestVote", "AppendEntries", "InstallSnapshot"],
-      correctAnswer: 0,
-    },
   },
   {
     id: "rust",
     title: "RUST",
     subtitle: "LIFETIMES & ASYNC",
+    description:
+      "Challenges your understanding of ownership, borrow-checker invariants, lifetimes, and async executors.",
     vol: "VOL. 07",
     xp: 500,
     tag: "UPWARD",
@@ -187,25 +171,22 @@ export const CAROUSEL_CARDS: CarouselCardData[] = [
     staticLeft: "78%",
     staticTop: "80.9%",
     finalRotation: 7,
-    width: "clamp(8rem, 11.5vw, 10.5rem)",
-    height: "clamp(11rem, 15.5vw, 14.5rem)",
+    width: UNIFORM_CARD_WIDTH,
+    height: UNIFORM_CARD_HEIGHT,
     responsiveVisibility: "block",
     isMobileCard: true,
     depth: 0.65,
-    miniQuiz: {
-      question: "What core invariant does the Rust borrow checker enforce?",
-      options: ["Aliasing XOR Mutability", "Reference counting cycles", "Deterministic GC mark phase"],
-      correctAnswer: 0,
-    },
   },
   {
     id: "system-design",
-    title: "H",
+    title: "SYS",
     subtitle: "SYSTEM DESIGN",
+    description:
+      "Covers caching strategies, stampede prevention, consistent hashing, and resilient distributed architectures.",
     vol: "VOL. 08",
     xp: 750,
     tag: "HEURISTICS",
-    badge: "H",
+    badge: "SCALE",
     href: "/quizzes",
     bgClass: "bg-white",
     textClass: "text-black",
@@ -215,21 +196,18 @@ export const CAROUSEL_CARDS: CarouselCardData[] = [
     staticLeft: "93.7%",
     staticTop: "68.4%",
     finalRotation: -14,
-    width: "clamp(7rem, 9.5vw, 9rem)",
-    height: "clamp(9rem, 13vw, 12rem)",
+    width: UNIFORM_CARD_WIDTH,
+    height: UNIFORM_CARD_HEIGHT,
     responsiveVisibility: "hidden md:block",
     isMobileCard: false,
     depth: 0.4,
-    miniQuiz: {
-      question: "Which technique prevents cache stampede under heavy load?",
-      options: ["Probabilistic early expiration (XFetch)", "Zero-duration TTLs", "Synchronous DB failover"],
-      correctAnswer: 0,
-    },
   },
   {
     id: "modern-essentials",
-    title: "Modern Essentials",
-    subtitle: "For Developers Today",
+    title: "DSA",
+    subtitle: "GRAPHS & TREES",
+    description:
+      "Explores graph traversals, shortest-path heaps, Tarjan bridges, and segment tree range queries.",
     vol: "VOL. 02",
     xp: 550,
     tag: "GRAPH THEORY",
@@ -243,15 +221,10 @@ export const CAROUSEL_CARDS: CarouselCardData[] = [
     staticLeft: "5.5%",
     staticTop: "83.8%",
     finalRotation: -22,
-    width: "clamp(8rem, 12.5vw, 11.5rem)",
-    height: "clamp(11.5rem, 18vw, 16rem)",
+    width: UNIFORM_CARD_WIDTH,
+    height: UNIFORM_CARD_HEIGHT,
     responsiveVisibility: "hidden md:block",
     isMobileCard: false,
     depth: 0.5,
-    miniQuiz: {
-      question: "What is the time complexity of BFS on an adjacency list?",
-      options: ["O(V + E)", "O(V * E)", "O(V log V)"],
-      correctAnswer: 0,
-    },
   },
 ];
