@@ -1,5 +1,7 @@
 export interface Question {
   id: number;
+  rawId?: string;
+  optionIds?: number[];
   question: string;
   options: string[];
   correctAnswer: number;

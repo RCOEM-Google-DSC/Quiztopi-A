@@ -112,9 +112,9 @@ export const LeaderboardRow = forwardRef<HTMLDivElement, LeaderboardRowProps>(
                     ? "translate3d(12px, 0, 0)"
                     : "translate3d(0, 0, 0)"
                   : "translate3d(0, 115%, 0)",
-                transition: mounted
-                  ? "transform 400ms cubic-bezier(0.22,1,0.36,1)"
-                  : "transform 850ms cubic-bezier(0.22,1,0.36,1)",
+                transitionProperty: "transform",
+                transitionDuration: mounted ? "400ms" : "850ms",
+                transitionTimingFunction: "cubic-bezier(0.22,1,0.36,1)",
                 transitionDelay: mounted ? "0ms" : `${baseStagger}ms`,
               }}
             >
@@ -124,7 +124,9 @@ export const LeaderboardRow = forwardRef<HTMLDivElement, LeaderboardRowProps>(
                   backgroundColor: dotColor,
                   opacity: mounted ? 0.85 : 0,
                   transform: mounted ? "scale(1)" : "scale(0)",
-                  transition: "transform 600ms cubic-bezier(0.22,1,0.36,1), opacity 600ms ease",
+                  transitionProperty: "transform, opacity",
+                  transitionDuration: "600ms",
+                  transitionTimingFunction: "cubic-bezier(0.22,1,0.36,1), ease",
                   transitionDelay: `${baseStagger + 100}ms`,
                 }}
               />
@@ -152,9 +154,11 @@ export const LeaderboardRow = forwardRef<HTMLDivElement, LeaderboardRowProps>(
               style={{
                 transformOrigin: "left center",
                 transform: mounted ? "scaleX(1)" : "scaleX(0)",
-                transition: mounted
-                  ? "border-color 400ms ease"
-                  : "transform 750ms cubic-bezier(0.22,1,0.36,1)",
+                transitionProperty: mounted ? "border-color" : "transform",
+                transitionDuration: mounted ? "400ms" : "750ms",
+                transitionTimingFunction: mounted
+                  ? "ease"
+                  : "cubic-bezier(0.22,1,0.36,1)",
                 transitionDelay: mounted ? "0ms" : `${baseStagger + 160}ms`,
               }}
             />

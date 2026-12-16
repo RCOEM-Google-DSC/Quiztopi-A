@@ -4,20 +4,103 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
-import { getQuizById } from "@/lib/quizzes";
+import { getQuizById, type Quiz } from "@/lib/quizzes";
 import { TimelineScrubber } from "@/components/TimelineScrubber";
 import { ElasticButton } from "@/components/ElasticButton";
+
+interface DbQuestionMeta {
+  rawId: string;
+  optionIds: number[];
+}
 
 export default function QuizRunnerPage() {
   const params = useParams();
   const router = useRouter();
   const quizId = typeof params.id === "string" ? params.id : "";
-  const quiz = getQuizById(quizId);
+  const staticQuiz = getQuizById(quizId);
+
+  const [remoteQuiz, setRemoteQuiz] = useState<Quiz | null>(null);
+  const [dbMeta, setDbMeta] = useState<Record<number, DbQuestionMeta>>({});
+  const [loadingRemote, setLoadingRemote] = useState(!staticQuiz);
+  const quiz = staticQuiz ?? remoteQuiz;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
-  const [seconds, setSeconds] = useState(quiz ? quiz.timeMinutes * 60 : 300);
+  const [seconds, setSeconds] = useState(staticQuiz ? staticQuiz.timeMinutes * 60 : 300);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (staticQuiz || !quizId) return;
+    let active = true;
+    setLoadingRemote(true);
+    fetch(`/api/quizzes/${encodeURIComponent(quizId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.quiz) return;
+        const rawQuestions = Array.isArray(data.questions) ? data.questions : [];
+        const meta: Record<number, DbQuestionMeta> = {};
+        const mappedQuestions = rawQuestions.map(
+          (
+            q: {
+              id: string;
+              question_text: string;
+              options: Array<string | { id: number; text: string }>;
+            },
+            idx: number
+          ) => {
+            const localId = idx + 1;
+            const opts = Array.isArray(q.options) ? q.options : [];
+            meta[localId] = {
+              rawId: q.id,
+              optionIds: opts.map((o, i) => (typeof o === "string" ? i : o.id ?? i)),
+            };
+            return {
+              id: localId,
+              question: q.question_text,
+              options: opts.map((o) => (typeof o === "string" ? o : o.text)),
+              correctAnswer: 0,
+              explanation: "Graded on server.",
+            };
+          }
+        );
+
+        const totalSec = Math.max(
+          30,
+          mappedQuestions.length * (data.quiz.time_per_question || 30)
+        );
+        setDbMeta(meta);
+        setSeconds(totalSec);
+        setRemoteQuiz({
+          id: data.quiz.id,
+          number: "DB",
+          spineTitle: data.quiz.title.slice(0, 12),
+          spineSubtitle: "Community Quiz",
+          title: data.quiz.title,
+          category: "Systems",
+          difficulty: "Medium",
+          xp: rawQuestions.reduce(
+            (sum: number, q: { points?: number }) => sum + (q.points || 100),
+            0
+          ),
+          questionCount: mappedQuestions.length,
+          timeMinutes: Math.max(1, Math.round(totalSec / 60)),
+          accentColor: "from-cyan-400 via-sky-300 to-transparent",
+          description: data.quiz.description || "",
+          bgHex: "#4FB3D4",
+          textHex: "#0a0a0a",
+          borderHex: "#3898b8",
+          questions: mappedQuestions,
+        });
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingRemote(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [staticQuiz, quizId]);
 
   useEffect(() => {
     if (!quiz) return;
@@ -33,7 +116,16 @@ export default function QuizRunnerPage() {
     return () => clearInterval(interval);
   }, [quiz]);
 
-  if (!quiz) {
+  if (loadingRemote) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center text-white">
+        <Loader2 className="h-6 w-6 animate-spin text-[#4FB3D4]" />
+        <p className="mt-3 font-mono text-xs text-white/55">Loading quiz...</p>
+      </main>
+    );
+  }
+
+  if (!quiz || quiz.questions.length === 0) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
         <h1 className="text-3xl font-semibold text-white">Quiz Cartridge Not Found</h1>
@@ -76,11 +168,19 @@ export default function QuizRunnerPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          answers: quiz.questions.map((q) => ({
-            questionId: String(q.id),
-            selectedOptionId:
-              selectedAnswers[q.id] !== undefined ? selectedAnswers[q.id] : null,
-          })),
+          answers: quiz.questions.map((q) => {
+            const selectedIdx = selectedAnswers[q.id];
+            const meta = dbMeta[q.id];
+            return {
+              questionId: meta ? meta.rawId : String(q.id),
+              selectedOptionId:
+                selectedIdx !== undefined
+                  ? meta
+                    ? meta.optionIds[selectedIdx] ?? selectedIdx
+                    : selectedIdx
+                  : null,
+            };
+          }),
           timeTakenSeconds: timeSpent,
         }),
       });

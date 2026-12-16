@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import {
   signInSchema,
@@ -110,14 +111,15 @@ export async function signInAction(
     }
 
     return { success: true };
-  } catch {
-    await setSessionCookie({
-      id: "00000000-0000-0000-0000-000000000004",
-      email,
-      displayName: email.split("@")[0],
-      provider: "email",
-    });
-    return { success: true };
+  } catch (err) {
+    console.error("signInAction error:", err);
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Failed to connect to Supabase. Please try again.",
+    };
   }
 }
 
@@ -223,17 +225,14 @@ export async function signUpAction(
       needsConfirmation: false,
       email,
     };
-  } catch {
-    await setSessionCookie({
-      id: "00000000-0000-0000-0000-000000000004",
-      email,
-      displayName,
-      provider: "email",
-    });
+  } catch (err) {
+    console.error("signUpAction error:", err);
     return {
-      success: true,
-      needsConfirmation: false,
-      email,
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Failed to connect to Supabase. Please try again.",
     };
   }
 }
@@ -324,45 +323,60 @@ export async function demoSignInAction(): Promise<AuthActionResult> {
 export async function googleSignInAction(
   nextDestination = "/quizzes"
 ): Promise<OAuthActionResult> {
+  if (!isSupabaseConfigured()) {
+    await setSessionCookie({
+      id: "00000000-0000-0000-0000-000000000005",
+      email: "developer@google.com",
+      displayName: "Google Developer",
+      avatarUrl: null,
+      provider: "google",
+    });
+    return { success: true };
+  }
+
   try {
-    if (isSupabaseConfigured()) {
-      const supabase = await createClient();
-      const origin =
-        process.env.NEXT_PUBLIC_SITE_URL ||
-        (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
+    const supabase = await createClient();
+    const headerList = await headers();
+    const reqOrigin = headerList.get("origin");
+    const host = headerList.get("x-forwarded-host") || headerList.get("host");
+    const proto = headerList.get("x-forwarded-proto") || "http";
+    const origin =
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
+      reqOrigin ||
+      (host ? `${proto}://${host}` : "");
 
-      if (origin) {
-        const { data, error } = await supabase.auth.signInWithOAuth({
-          provider: "google",
-          options: {
-            redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(nextDestination)}`,
-          },
-        });
-
-        if (!error && data?.url) {
-          return { success: true, url: data.url };
-        }
-      }
+    if (!origin) {
+      return {
+        success: false,
+        error: "Could not determine site URL for Google OAuth callback.",
+      };
     }
 
-    await setSessionCookie({
-      id: "00000000-0000-0000-0000-000000000005",
-      email: "developer@google.com",
-      displayName: "Google Developer",
-      avatarUrl: null,
+    const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
+      options: {
+        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(nextDestination)}`,
+      },
     });
 
-    return { success: true };
-  } catch {
-    await setSessionCookie({
-      id: "00000000-0000-0000-0000-000000000005",
-      email: "developer@google.com",
-      displayName: "Google Developer",
-      avatarUrl: null,
-      provider: "google",
-    });
-    return { success: true };
+    if (error || !data?.url) {
+      return {
+        success: false,
+        error: error?.message || "Could not start Google OAuth sign-in.",
+      };
+    }
+
+    return { success: true, url: data.url };
+  } catch (err) {
+    console.error("googleSignInAction error:", err);
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Google sign-in failed. Please try again.",
+    };
   }
 }
 

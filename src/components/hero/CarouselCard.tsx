@@ -11,8 +11,13 @@ interface CarouselCardProps {
 
 export function CarouselCard({ card }: CarouselCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const isLightCard =
     card.textClass.includes("black") || card.textClass.includes("#1d1d1f");
+
+  const cardShadow = isHovered
+    ? `0 22px 50px ${card.shadowColor}, 0 0 28px ${card.accentGlow}66`
+    : `0 20px 45px ${card.shadowColor}`;
 
   return (
     <div
@@ -71,20 +76,22 @@ export function CarouselCard({ card }: CarouselCardProps) {
                 onClick={() => {
                   if (!isFlipped) setIsFlipped(true);
                 }}
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
                 onKeyDown={(e) => {
                   if ((e.key === "Enter" || e.key === " ") && !isFlipped) {
                     e.preventDefault();
                     setIsFlipped(true);
                   }
                 }}
-                className={`card-face card-front group absolute inset-0 w-full h-full rounded-2xl ${card.bgClass} ${card.textClass} p-3.5 overflow-hidden cursor-pointer ${
+                className={`card-face card-front group absolute inset-0 w-full h-full rounded-2xl ${card.bgClass} ${card.textClass} p-3.5 overflow-hidden cursor-pointer transition-shadow duration-300 ${
                   isFlipped ? "pointer-events-none" : "pointer-events-auto"
                 }`}
                 style={{
                   backfaceVisibility: "hidden",
                   WebkitBackfaceVisibility: "hidden",
                   transform: "rotateY(0deg)",
-                  boxShadow: `0 20px 45px ${card.shadowColor}`,
+                  boxShadow: cardShadow,
                 }}
               >
                 <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent z-30" />
@@ -154,14 +161,16 @@ export function CarouselCard({ card }: CarouselCardProps) {
               {/* Uniform Back Face — Quiz Description Only */}
               <div
                 onClick={() => setIsFlipped(false)}
-                className={`card-face card-back absolute inset-0 w-full h-full flex flex-col justify-between rounded-2xl p-3.5 overflow-hidden border border-white/20 bg-[#0d0d0f] text-white shadow-[0_25px_60px_rgba(0,0,0,0.8)] cursor-pointer ${
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
+                className={`card-face card-back absolute inset-0 w-full h-full flex flex-col justify-between rounded-2xl p-3.5 overflow-hidden border border-white/20 bg-[#0d0d0f] text-white cursor-pointer transition-shadow duration-300 ${
                   isFlipped ? "pointer-events-auto" : "pointer-events-none"
                 }`}
                 style={{
                   backfaceVisibility: "hidden",
                   WebkitBackfaceVisibility: "hidden",
                   transform: "rotateY(180deg)",
-                  boxShadow: `0 20px 45px ${card.shadowColor}`,
+                  boxShadow: cardShadow,
                 }}
                 data-cursor="BACK"
               >

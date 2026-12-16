@@ -442,19 +442,55 @@ export function BookOpenModal({ activeBook, onClose }: Props) {
     }));
   };
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
     if (!quiz) return;
     let correct = 0;
     quiz.questions.forEach((q, qIndex) => {
       if (selectedAnswers[qIndex] === q.correctAnswer) correct += 1;
     });
     const timeSpent = Math.max(1, Math.round(quiz.timeMinutes * 60 - seconds));
-    const earnedXp = Math.round((correct / quiz.questions.length) * quiz.xp);
+    let earnedXp = Math.round((correct / Math.max(1, quiz.questions.length)) * quiz.xp);
+    let attemptId = "";
+
+    try {
+      const response = await fetch(`/api/quizzes/${encodeURIComponent(quiz.id)}/submit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          answers: quiz.questions.map((q, qIndex) => {
+            const chosenIdx = selectedAnswers[qIndex];
+            return {
+              questionId: q.rawId ?? String(q.id),
+              selectedOptionId:
+                chosenIdx !== undefined
+                  ? q.optionIds
+                    ? q.optionIds[chosenIdx] ?? chosenIdx
+                    : chosenIdx
+                  : null,
+            };
+          }),
+          timeTakenSeconds: timeSpent,
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data?.xp !== undefined) earnedXp = data.xp;
+        if (data?.correctCount !== undefined) correct = data.correctCount;
+        if (data?.attemptId) attemptId = data.attemptId;
+      }
+    } catch {
+      // fall back to local result if unauthenticated or offline
+    }
+
+    const attemptQuery = attemptId
+      ? `&attemptId=${encodeURIComponent(attemptId)}`
+      : "";
 
     handleClose();
     setTimeout(() => {
       router.push(
-        `/quizzes/${quiz.id}/result?score=${correct}&total=${quiz.questions.length}&xp=${earnedXp}&time=${timeSpent}`
+        `/quizzes/${quiz.id}/result?score=${correct}&total=${quiz.questions.length}&xp=${earnedXp}&time=${timeSpent}${attemptQuery}`
       );
     }, 400);
   };
