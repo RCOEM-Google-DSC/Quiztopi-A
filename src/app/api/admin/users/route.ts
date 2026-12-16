@@ -21,7 +21,7 @@ export async function GET() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, username, email, display_name, role, game_id, created_at")
+    .select("id, display_name, role, game_id, created_at")
     .order("created_at", { ascending: true });
 
   if (error) {

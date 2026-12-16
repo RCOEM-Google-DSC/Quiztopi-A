@@ -62,9 +62,11 @@ export async function POST(
     //    lost the attempt through a foreign key violation.)
     const { data: existingQuiz } = await admin
       .from("quizzes")
-      .select("id")
+      .select("id, title")
       .eq("id", quizId)
       .maybeSingle();
+
+    const quizName = existingQuiz?.title || localQuiz?.title || quizId;
 
     if (!existingQuiz && localQuiz) {
       const { error: quizUpsertError } = await admin.from("quizzes").upsert({
@@ -154,6 +156,7 @@ export async function POST(
       .from("quiz_attempts")
       .insert({
         quiz_id: quizId,
+        quiz_name: quizName,
         user_id: user.id,
         score,
         xp,

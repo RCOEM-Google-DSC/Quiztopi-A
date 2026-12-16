@@ -1,12 +1,33 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ShieldCheck } from "lucide-react";
 
 export function FloatingHeader() {
   const pathname = usePathname();
+  const [isAdmin, setIsAdmin] = useState(false);
+
   const isQuizzes = pathname === "/quizzes" || pathname.startsWith("/quizzes/");
   const isLeaderboard = pathname === "/leaderboard";
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        setIsAdmin(Boolean(data?.authenticated && data?.user?.role === "admin"));
+      })
+      .catch(() => {
+        if (active) setIsAdmin(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   return (
     <header
@@ -22,7 +43,7 @@ export function FloatingHeader() {
         </span>
       </Link>
 
-      <nav className="flex items-center gap-6 sm:gap-8 text-xs sm:text-sm font-medium text-white/80">
+      <nav className="flex items-center gap-5 sm:gap-8 text-xs sm:text-sm font-medium text-white/80">
         <Link
           href="/quizzes"
           data-cursor="SHELF"
@@ -51,6 +72,23 @@ export function FloatingHeader() {
             }`}
           />
         </Link>
+        {isAdmin && (
+          <Link
+            href="/admin"
+            data-cursor="ADMIN"
+            className={`relative inline-flex items-center gap-1.5 transition-colors hover:text-white group ${
+              isAdminRoute ? "text-orange-300" : "text-orange-200/80"
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-orange-300" />
+            <span>Admin</span>
+            <span
+              className={`absolute -bottom-1 left-0 h-px w-full origin-left bg-orange-300 transition-transform duration-300 group-hover:scale-x-100 ${
+                isAdminRoute ? "scale-x-100" : "scale-x-0"
+              }`}
+            />
+          </Link>
+        )}
       </nav>
 
       <div className="flex items-center gap-3">
