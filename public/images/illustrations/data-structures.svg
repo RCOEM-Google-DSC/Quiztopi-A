@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" fill="none">
+  <title>Data structure tree and graph diagram</title>
+  <rect width="960" height="640" fill="#101A24"/>
+  <path d="M48 72H912V74H48z" fill="#293A46"/>
+  <text x="64" y="52" fill="#99AAB3" font-family="monospace" font-size="16" letter-spacing="3">STRUCTURES / 01</text>
+  <text x="64" y="120" fill="#E7EFE9" font-family="sans-serif" font-size="36" font-weight="600">Every node connects.</text>
+  <text x="64" y="152" fill="#91A69D" font-family="monospace" font-size="14" letter-spacing="2">TREES · GRAPHS · TRAVERSAL</text>
+  <path d="M480 250 280 370M480 250 680 370M280 410 168 512M280 410 392 512M680 410 568 512M680 410 792 512" stroke="#6E9C7D" stroke-width="7" stroke-linecap="square"/>
+  <rect x="430" y="198" width="100" height="78" fill="#E4A36B"/>
+  <rect x="230" y="358" width="100" height="78" fill="#38644E"/>
+  <rect x="630" y="358" width="100" height="78" fill="#38644E"/>
+  <rect x="118" y="500" width="100" height="78" fill="#203C31" stroke="#76AE88" stroke-width="3"/>
+  <rect x="342" y="500" width="100" height="78" fill="#203C31" stroke="#76AE88" stroke-width="3"/>
+  <rect x="518" y="500" width="100" height="78" fill="#203C31" stroke="#76AE88" stroke-width="3"/>
+  <rect x="742" y="500" width="100" height="78" fill="#203C31" stroke="#76AE88" stroke-width="3"/>
+  <text x="461" y="249" fill="#18221D" font-family="monospace" font-size="24" font-weight="700">A</text>
+  <text x="261" y="408" fill="#E2EEE5" font-family="monospace" font-size="24" font-weight="700">B</text>
+  <text x="661" y="408" fill="#E2EEE5" font-family="monospace" font-size="24" font-weight="700">C</text>
+  <text x="149" y="548" fill="#C5DCCB" font-family="monospace" font-size="24" font-weight="700">D</text>
+  <text x="373" y="548" fill="#C5DCCB" font-family="monospace" font-size="24" font-weight="700">E</text>
+  <text x="549" y="548" fill="#C5DCCB" font-family="monospace" font-size="24" font-weight="700">F</text>
+  <text x="773" y="548" fill="#C5DCCB" font-family="monospace" font-size="24" font-weight="700">G</text>
+  <rect x="862" y="200" width="18" height="18" fill="#E4A36B"/>
+  <rect x="886" y="200" width="18" height="18" fill="#6E9C7D"/>
+  <rect x="862" y="224" width="18" height="18" fill="#6E9C7D"/>
+  <rect x="886" y="224" width="18" height="18" fill="#203C31"/>
+</svg>

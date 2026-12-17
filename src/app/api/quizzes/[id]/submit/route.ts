@@ -98,7 +98,38 @@ export async function POST(
       selectedOptionId: number | string;
     }> = Array.isArray(answers) ? answers : [];
 
-    if (dbQuestions && dbQuestions.length > 0) {
+    // Grade against the SAME question set the player saw:
+    // - Bookshelf-catalog quizzes (localQuiz) are rendered with numeric
+    //   question ids and option indexes, so they are graded from the catalog
+    //   itself -- even when seeded DB `questions` rows exist for the same
+    //   quiz id. (Grading those against UUID-keyed DB rows looked up "1" in a
+    //   map of UUIDs and marked every answer wrong.)
+    // - DB-authored quizzes (admin studio) are graded from the `questions`
+    //   table via the raw ids the client sends.
+    if (localQuiz) {
+      totalQuestions = localQuiz.questions.length;
+      const answerMap = new Map<string, number | string>();
+      answerSubmissions.forEach((a) => answerMap.set(String(a.questionId), a.selectedOptionId));
+
+      breakdown = localQuiz.questions.map((q) => {
+        const userChoice = answerMap.get(String(q.id));
+        const isCorrect =
+          userChoice !== undefined &&
+          userChoice !== null &&
+          Number(userChoice) === Number(q.correctAnswer);
+        if (isCorrect) {
+          correctCount += 1;
+        }
+        return {
+          questionId: String(q.id),
+          selectedOptionId: userChoice ?? null,
+          isCorrect,
+        };
+      });
+
+      xp = Math.round((correctCount / Math.max(1, localQuiz.questions.length)) * localQuiz.xp);
+      score = xp;
+    } else if (dbQuestions && dbQuestions.length > 0) {
       totalQuestions = dbQuestions.length;
       const correctMap = new Map<string, { correctId: number | string; points: number }>();
       dbQuestions.forEach((q) => {
@@ -122,29 +153,6 @@ export async function POST(
         };
       });
       xp = score;
-    } else if (localQuiz) {
-      totalQuestions = localQuiz.questions.length;
-      const answerMap = new Map<string, number | string>();
-      answerSubmissions.forEach((a) => answerMap.set(String(a.questionId), a.selectedOptionId));
-
-      breakdown = localQuiz.questions.map((q) => {
-        const userChoice = answerMap.get(String(q.id));
-        const isCorrect =
-          userChoice !== undefined &&
-          userChoice !== null &&
-          Number(userChoice) === Number(q.correctAnswer);
-        if (isCorrect) {
-          correctCount += 1;
-        }
-        return {
-          questionId: String(q.id),
-          selectedOptionId: userChoice ?? null,
-          isCorrect,
-        };
-      });
-
-      xp = Math.round((correctCount / Math.max(1, localQuiz.questions.length)) * localQuiz.xp);
-      score = xp;
     }
 
     const now = new Date().toISOString();
@@ -152,7 +160,7 @@ export async function POST(
     // 4. Record attempt into quiz_attempts table (triggers realtime leaderboard).
     //    Service role only: direct client inserts are revoked at the RLS layer
     //    so no one can fake scores outside this route.
-    const { data: attempt, error: attemptError } = await admin
+    let { data: attempt, error: attemptError } = await admin
       .from("quiz_attempts")
       .insert({
         quiz_id: quizId,
@@ -168,14 +176,65 @@ export async function POST(
       .select("id, score, xp, created_at")
       .single();
 
+    // If the user signed up before the auth->profiles trigger existed, the insert
+    // fails with a foreign-key violation (23503). Bootstrap their profile and retry once.
+    if (attemptError?.code === "23503") {
+      const displayName =
+        user.user_metadata?.display_name ||
+        user.user_metadata?.name ||
+        user.user_metadata?.full_name ||
+        user.email?.split("@")[0] ||
+        "Player";
+      const gameId = `PLAYER-${user.id.replace(/-/g, "").slice(-8).toUpperCase()}`;
+      const avatarUrl =
+        user.user_metadata?.avatar_url || user.user_metadata?.picture || null;
+
+      const { error: profileUpsertError } = await admin
+        .from("profiles")
+        .upsert(
+          {
+            id: user.id,
+            display_name: displayName,
+            game_id: gameId,
+            avatar_url: avatarUrl,
+            role: "player",
+          },
+          { onConflict: "id" }
+        );
+
+      if (!profileUpsertError) {
+        const retry = await admin
+          .from("quiz_attempts")
+          .insert({
+            quiz_id: quizId,
+            quiz_name: quizName,
+            user_id: user.id,
+            score,
+            xp,
+            total_questions: totalQuestions,
+            correct_count: correctCount,
+            completed_at: now,
+            time_taken_seconds: timeTaken,
+          })
+          .select("id, score, xp, created_at")
+          .single();
+        attempt = retry.data;
+        attemptError = retry.error;
+      } else {
+        console.error("Profile bootstrap upsert failed:", profileUpsertError.message);
+      }
+    }
+
     const saved = Boolean(attempt?.id) && !attemptError;
 
     if (attemptError) {
       console.error("Attempt record failed:", attemptError.message);
     }
 
-    // 5. Record individual question answers if attempt was saved and questions exist in DB
-    if (attempt?.id && dbQuestions && dbQuestions.length > 0 && breakdown.length > 0) {
+    // 5. Record individual question answers for DB-authored quizzes only
+    //    (quiz_answers.question_id is a UUID FK to questions; catalog quiz
+    //    answers live in the graded breakdown + attempt totals instead).
+    if (attempt?.id && !localQuiz && dbQuestions && dbQuestions.length > 0 && breakdown.length > 0) {
       const answerRows = breakdown
         .filter((ans) => Boolean(ans.questionId))
         .map((ans) => ({
@@ -201,9 +260,12 @@ export async function POST(
 
     return NextResponse.json(
       {
-        message: "Quiz submitted successfully",
+        message: saved
+          ? "Quiz submitted successfully"
+          : "Quiz graded, but score could not be saved to the database.",
         attemptId: attempt?.id ?? null,
         saved,
+        saveError: attemptError?.message ?? null,
         score,
         xp,
         correctCount,

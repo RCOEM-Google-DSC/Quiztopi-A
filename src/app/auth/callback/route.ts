@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
   // sanitizeRedirect blocks open redirects (?next=https://evil.com)
-  const next = sanitizeRedirect(searchParams.get("next"), "/quizzes");
+  const next = sanitizeRedirect(searchParams.get("next"), "/dashboard");
 
   if (code) {
     try {

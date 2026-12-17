@@ -17,7 +17,7 @@ interface AuthSceneProps {
 
 export function AuthScene({
   initialFace,
-  nextDestination = "/quizzes",
+  nextDestination = "/dashboard",
   isDemoConfigured = true,
 }: AuthSceneProps) {
   const router = useRouter();
@@ -61,7 +61,7 @@ export function AuthScene({
   const handleSuccess = useCallback(
     (dest: string) => {
       setIsSuccess(true);
-      const safeTarget = sanitizeRedirectUrl(dest);
+      const safeTarget = sanitizeRedirectUrl(dest, "/dashboard");
       setTimeout(() => {
         router.replace(safeTarget);
         router.refresh();
@@ -96,6 +96,24 @@ export function AuthScene({
       </header>
 
       <main className="w-full max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-8 lg:py-16 my-auto z-10">
+        {isSuccess && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            role="status"
+            className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center px-6"
+          >
+            <div className="rounded-2xl border border-[#4FB3D4]/40 bg-[#121215]/95 px-6 py-4 text-center shadow-2xl backdrop-blur-md">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#4FB3D4]">
+                Signed in
+              </p>
+              <p className="mt-1 text-sm text-[#f2f0ea]">
+                Opening your workspace…
+              </p>
+            </div>
+          </motion.div>
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           <motion.div
             animate={

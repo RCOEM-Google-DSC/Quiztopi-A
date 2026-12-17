@@ -162,6 +162,8 @@ export default function QuizRunnerPage() {
     const timeSpent = Math.max(1, Math.round(quiz.timeMinutes * 60 - seconds));
     let earnedXp = Math.round((correctCount / quiz.questions.length) * quiz.xp);
     let attemptId = "";
+    let saved = false;
+    let saveError = "";
 
     try {
       const response = await fetch(`/api/quizzes/${quiz.id}/submit`, {
@@ -185,18 +187,33 @@ export default function QuizRunnerPage() {
         }),
       });
 
+      const data = await response.json().catch(() => null);
       if (response.ok) {
-        const data = await response.json();
         if (data?.xp !== undefined) earnedXp = data.xp;
         if (data?.correctCount !== undefined) correctCount = data.correctCount;
         if (data?.attemptId) attemptId = data.attemptId;
+        saved = Boolean(data?.saved);
+        if (!saved && typeof data?.saveError === "string") {
+          saveError = data.saveError;
+        }
+      } else {
+        saveError =
+          response.status === 401
+            ? "Please sign in to save your XP and appear on the leaderboard."
+            : typeof data?.error === "string"
+            ? data.error
+            : `Could not save score (${response.status}).`;
       }
     } catch (err) {
+      saveError = "Could not reach the server to save your score.";
       console.warn("Backend quiz submission error, falling back to local:", err);
     } finally {
       const attemptQuery = attemptId ? `&attemptId=${encodeURIComponent(attemptId)}` : "";
+      const savedQuery = saved
+        ? "&saved=1"
+        : `&saved=0${saveError ? `&saveError=${encodeURIComponent(saveError)}` : ""}`;
       router.push(
-        `/quizzes/${quiz.id}/result?score=${correctCount}&total=${quiz.questions.length}&xp=${earnedXp}&time=${timeSpent}${attemptQuery}`
+        `/quizzes/${quiz.id}/result?score=${correctCount}&total=${quiz.questions.length}&xp=${earnedXp}&time=${timeSpent}${attemptQuery}${savedQuery}`
       );
     }
   };

@@ -1,13 +1,22 @@
 import React from "react";
+import { redirect } from "next/navigation";
 import { AuthScene } from "@/components/auth/AuthScene";
 import { sanitizeRedirect } from "@/lib/auth/safeRedirect";
+import { getCurrentAuthenticatedUser } from "@/lib/auth/current-user";
 import { isDemoConfiguredAction } from "@/app/(auth)/actions";
+
+export const dynamic = "force-dynamic";
 
 interface LoginPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const user = await getCurrentAuthenticatedUser();
+  if (user) {
+    redirect("/dashboard");
+  }
+
   const resolvedParams = await searchParams;
   const rawNext =
     typeof resolvedParams.next === "string"
@@ -16,7 +25,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       ? resolvedParams.redirect
       : undefined;
 
-  const nextDestination = sanitizeRedirect(rawNext, "/quizzes");
+  const nextDestination = sanitizeRedirect(rawNext, "/dashboard");
   const isDemoConfigured = await isDemoConfiguredAction();
 
   return (
