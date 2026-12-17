@@ -2,7 +2,8 @@
 --
 -- Single source of truth for the seeded data:
 --   quiz content ....... seed_quiz_content.sql
---   demo attempts ...... seed_attempts.sql (feeds the real leaderboard)
+--   demo attempts ...... REMOVED (seed_attempts.sql is a no-op: the
+--                        leaderboard is live-only, real players just play)
 -- (The Wave-1 quizzes / leaderboard_entries seed blocks were removed with
 -- the Wave-1 tables in migration 20261214000002.)
 
