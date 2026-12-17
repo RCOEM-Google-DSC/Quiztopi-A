@@ -98,7 +98,38 @@ export async function POST(
       selectedOptionId: number | string;
     }> = Array.isArray(answers) ? answers : [];
 
-    if (dbQuestions && dbQuestions.length > 0) {
+    // Grade against the SAME question set the player saw:
+    // - Bookshelf-catalog quizzes (localQuiz) are rendered with numeric
+    //   question ids and option indexes, so they are graded from the catalog
+    //   itself -- even when seeded DB `questions` rows exist for the same
+    //   quiz id. (Grading those against UUID-keyed DB rows looked up "1" in a
+    //   map of UUIDs and marked every answer wrong.)
+    // - DB-authored quizzes (admin studio) are graded from the `questions`
+    //   table via the raw ids the client sends.
+    if (localQuiz) {
+      totalQuestions = localQuiz.questions.length;
+      const answerMap = new Map<string, number | string>();
+      answerSubmissions.forEach((a) => answerMap.set(String(a.questionId), a.selectedOptionId));
+
+      breakdown = localQuiz.questions.map((q) => {
+        const userChoice = answerMap.get(String(q.id));
+        const isCorrect =
+          userChoice !== undefined &&
+          userChoice !== null &&
+          Number(userChoice) === Number(q.correctAnswer);
+        if (isCorrect) {
+          correctCount += 1;
+        }
+        return {
+          questionId: String(q.id),
+          selectedOptionId: userChoice ?? null,
+          isCorrect,
+        };
+      });
+
+      xp = Math.round((correctCount / Math.max(1, localQuiz.questions.length)) * localQuiz.xp);
+      score = xp;
+    } else if (dbQuestions && dbQuestions.length > 0) {
       totalQuestions = dbQuestions.length;
       const correctMap = new Map<string, { correctId: number | string; points: number }>();
       dbQuestions.forEach((q) => {
@@ -122,29 +153,6 @@ export async function POST(
         };
       });
       xp = score;
-    } else if (localQuiz) {
-      totalQuestions = localQuiz.questions.length;
-      const answerMap = new Map<string, number | string>();
-      answerSubmissions.forEach((a) => answerMap.set(String(a.questionId), a.selectedOptionId));
-
-      breakdown = localQuiz.questions.map((q) => {
-        const userChoice = answerMap.get(String(q.id));
-        const isCorrect =
-          userChoice !== undefined &&
-          userChoice !== null &&
-          Number(userChoice) === Number(q.correctAnswer);
-        if (isCorrect) {
-          correctCount += 1;
-        }
-        return {
-          questionId: String(q.id),
-          selectedOptionId: userChoice ?? null,
-          isCorrect,
-        };
-      });
-
-      xp = Math.round((correctCount / Math.max(1, localQuiz.questions.length)) * localQuiz.xp);
-      score = xp;
     }
 
     const now = new Date().toISOString();
@@ -174,8 +182,10 @@ export async function POST(
       console.error("Attempt record failed:", attemptError.message);
     }
 
-    // 5. Record individual question answers if attempt was saved and questions exist in DB
-    if (attempt?.id && dbQuestions && dbQuestions.length > 0 && breakdown.length > 0) {
+    // 5. Record individual question answers for DB-authored quizzes only
+    //    (quiz_answers.question_id is a UUID FK to questions; catalog quiz
+    //    answers live in the graded breakdown + attempt totals instead).
+    if (attempt?.id && !localQuiz && dbQuestions && dbQuestions.length > 0 && breakdown.length > 0) {
       const answerRows = breakdown
         .filter((ans) => Boolean(ans.questionId))
         .map((ans) => ({
