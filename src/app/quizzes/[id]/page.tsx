@@ -185,6 +185,11 @@ export default function QuizRunnerPage() {
         }),
       });
 
+      if (response.status === 401) {
+        router.push(`/login?next=${encodeURIComponent(`/quizzes/${quiz.id}`)}`);
+        return;
+      }
+
       if (response.ok) {
         const data = await response.json();
         if (data?.xp !== undefined) earnedXp = data.xp;
@@ -193,12 +198,11 @@ export default function QuizRunnerPage() {
       }
     } catch (err) {
       console.warn("Backend quiz submission error, falling back to local:", err);
-    } finally {
-      const attemptQuery = attemptId ? `&attemptId=${encodeURIComponent(attemptId)}` : "";
-      router.push(
-        `/quizzes/${quiz.id}/result?score=${correctCount}&total=${quiz.questions.length}&xp=${earnedXp}&time=${timeSpent}${attemptQuery}`
-      );
     }
+    const attemptQuery = attemptId ? `&attemptId=${encodeURIComponent(attemptId)}` : "";
+    router.push(
+      `/quizzes/${quiz.id}/result?score=${correctCount}&total=${quiz.questions.length}&xp=${earnedXp}&time=${timeSpent}${attemptQuery}`
+    );
   };
 
   return (

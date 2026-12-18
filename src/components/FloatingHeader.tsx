@@ -3,14 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, User as UserIcon } from "lucide-react";
 
 export function FloatingHeader() {
   const pathname = usePathname();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [displayName, setDisplayName] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
 
   const isQuizzes = pathname === "/quizzes" || pathname.startsWith("/quizzes/");
   const isLeaderboard = pathname === "/leaderboard";
+  const isProfile = pathname === "/profile" || pathname.startsWith("/profile/");
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
 
   useEffect(() => {
@@ -19,10 +22,16 @@ export function FloatingHeader() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active) return;
-        setIsAdmin(Boolean(data?.authenticated && data?.user?.role === "admin"));
+        const authed = Boolean(data?.authenticated && data?.user);
+        setIsAuthenticated(authed);
+        setDisplayName(authed ? data.user.displayName ?? "Profile" : null);
+        setIsAdmin(Boolean(authed && data?.user?.role === "admin"));
       })
       .catch(() => {
-        if (active) setIsAdmin(false);
+        if (!active) return;
+        setIsAuthenticated(false);
+        setDisplayName(null);
+        setIsAdmin(false);
       });
     return () => {
       active = false;
@@ -72,6 +81,22 @@ export function FloatingHeader() {
             }`}
           />
         </Link>
+        {isAuthenticated && (
+          <Link
+            href="/profile"
+            data-cursor="PROFILE"
+            className={`relative transition-colors hover:text-white group ${
+              isProfile ? "text-white" : "text-white/70"
+            }`}
+          >
+            Profile
+            <span
+              className={`absolute -bottom-1 left-0 h-px w-full origin-left bg-[#4FB3D4] transition-transform duration-300 group-hover:scale-x-100 ${
+                isProfile ? "scale-x-100" : "scale-x-0"
+              }`}
+            />
+          </Link>
+        )}
         {isAdmin && (
           <Link
             href="/admin"
@@ -92,20 +117,33 @@ export function FloatingHeader() {
       </nav>
 
       <div className="flex items-center gap-3">
-        <Link
-          href="/login"
-          className="hidden sm:inline-block text-xs font-medium text-white/70 hover:text-white transition-colors"
-        >
-          Sign in
-        </Link>
-        <Link
-          href="/signup"
-          data-cursor="SIGNUP"
-          className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-medium text-black shadow-sm transition-all hover:bg-neutral-200"
-        >
-          <span>Sign up</span>
-          <span className="text-sm">→</span>
-        </Link>
+        {isAuthenticated ? (
+          <Link
+            href="/profile"
+            data-cursor="PROFILE"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition-all hover:border-[#4FB3D4]/50 hover:bg-white/15"
+          >
+            <UserIcon className="h-3.5 w-3.5 text-[#4FB3D4]" />
+            <span className="max-w-[110px] truncate">{displayName || "Profile"}</span>
+          </Link>
+        ) : (
+          <>
+            <Link
+              href="/login"
+              className="hidden sm:inline-block text-xs font-medium text-white/70 hover:text-white transition-colors"
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/signup"
+              data-cursor="SIGNUP"
+              className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-medium text-black shadow-sm transition-all hover:bg-neutral-200"
+            >
+              <span>Sign up</span>
+              <span className="text-sm">→</span>
+            </Link>
+          </>
+        )}
       </div>
     </header>
   );

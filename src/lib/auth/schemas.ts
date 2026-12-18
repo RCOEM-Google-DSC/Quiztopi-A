@@ -33,6 +33,12 @@ export const signUpSchema = z.object({
 
 export type SignUpInput = z.infer<typeof signUpSchema>;
 
+export const updateProfileSchema = z.object({
+  displayName: signUpSchema.shape.displayName,
+});
+
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+
 export interface AuthActionResult {
   success: boolean;
   error?: string;
