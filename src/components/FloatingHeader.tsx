@@ -22,7 +22,7 @@ export function FloatingHeader() {
   const isQuizzes = pathname === "/quizzes" || pathname.startsWith("/quizzes/");
   const isLeaderboard = pathname === "/leaderboard";
   const isDashboard = pathname === "/dashboard";
-  const isProfile = pathname === "/profile";
+  const isProfile = pathname === "/profile" || pathname.startsWith("/profile/");
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
   const isAdmin = user?.role === "admin";
 
@@ -163,6 +163,22 @@ export function FloatingHeader() {
             }`}
           />
         </Link>
+        {user && (
+          <Link
+            href="/profile"
+            data-cursor="PROFILE"
+            className={`relative transition-colors hover:text-white group ${
+              isProfile ? "text-white" : "text-white/70"
+            }`}
+          >
+            Profile
+            <span
+              className={`absolute -bottom-1 left-0 h-px w-full origin-left bg-[#4FB3D4] transition-transform duration-300 group-hover:scale-x-100 ${
+                isProfile ? "scale-x-100" : "scale-x-0"
+              }`}
+            />
+          </Link>
+        )}
         {isAdmin && (
           <Link
             href="/admin"

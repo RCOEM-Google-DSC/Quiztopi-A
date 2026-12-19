@@ -187,6 +187,11 @@ export default function QuizRunnerPage() {
         }),
       });
 
+      if (response.status === 401) {
+        router.push(`/login?next=${encodeURIComponent(`/quizzes/${quiz.id}`)}`);
+        return;
+      }
+
       const data = await response.json().catch(() => null);
       if (response.ok) {
         if (data?.xp !== undefined) earnedXp = data.xp;
@@ -207,15 +212,14 @@ export default function QuizRunnerPage() {
     } catch (err) {
       saveError = "Could not reach the server to save your score.";
       console.warn("Backend quiz submission error, falling back to local:", err);
-    } finally {
-      const attemptQuery = attemptId ? `&attemptId=${encodeURIComponent(attemptId)}` : "";
-      const savedQuery = saved
-        ? "&saved=1"
-        : `&saved=0${saveError ? `&saveError=${encodeURIComponent(saveError)}` : ""}`;
-      router.push(
-        `/quizzes/${quiz.id}/result?score=${correctCount}&total=${quiz.questions.length}&xp=${earnedXp}&time=${timeSpent}${attemptQuery}${savedQuery}`
-      );
     }
+    const attemptQuery = attemptId ? `&attemptId=${encodeURIComponent(attemptId)}` : "";
+    const savedQuery = saved
+      ? "&saved=1"
+      : `&saved=0${saveError ? `&saveError=${encodeURIComponent(saveError)}` : ""}`;
+    router.push(
+      `/quizzes/${quiz.id}/result?score=${correctCount}&total=${quiz.questions.length}&xp=${earnedXp}&time=${timeSpent}${attemptQuery}${savedQuery}`
+    );
   };
 
   return (

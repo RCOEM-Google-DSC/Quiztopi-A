@@ -475,6 +475,14 @@ export function BookOpenModal({ activeBook, onClose }: Props) {
         }),
       });
 
+      if (response.status === 401) {
+        handleClose();
+        setTimeout(() => {
+          router.push(`/login?next=${encodeURIComponent(`/quizzes/${quiz.id}`)}`);
+        }, 250);
+        return;
+      }
+
       const data = await response.json().catch(() => null);
       if (response.ok) {
         if (data?.xp !== undefined) earnedXp = data.xp;
