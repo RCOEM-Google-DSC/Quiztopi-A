@@ -13,6 +13,18 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const adminState = {
   dbQuestions: [] as Array<{ id: string; correct_option_id: number; points: number }>,
   insertedAnswers: null as null | unknown[],
+  existingQuiz: { id: "any-quiz", title: "Any Quiz" } as null | {
+    id: string;
+    title: string;
+  },
+  quizUpsertError: null as null | { message: string },
+  attemptInsertResponses: [] as Array<{
+    data: unknown;
+    error: { code?: string; message: string; details?: string } | null;
+  }>,
+  profile: null as null | { id: string; display_name: string; game_id: string },
+  profileLookups: 0,
+  profileUpserts: [] as Array<{ values: unknown; options: unknown }>,
 };
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -37,22 +49,39 @@ vi.mock("@/lib/supabase/admin", () => ({
         return {
           select: () => ({
             eq: () => ({
-              maybeSingle: async () => ({ data: { id: "any-quiz", title: "Any Quiz" } }),
+              maybeSingle: async () => ({ data: adminState.existingQuiz }),
             }),
           }),
-          upsert: async () => ({ error: null }),
+          upsert: async () => ({ error: adminState.quizUpsertError }),
         };
       }
       if (table === "quiz_attempts") {
         return {
           insert: () => ({
             select: () => ({
-              single: async () => ({
-                data: { id: "attempt-1", score: 1, xp: 1, created_at: "2026-01-01" },
-                error: null,
-              }),
+              single: async () =>
+                adminState.attemptInsertResponses.shift() ?? {
+                  data: { id: "attempt-1", score: 1, xp: 1, created_at: "2026-01-01" },
+                  error: null,
+                },
             }),
           }),
+        };
+      }
+      if (table === "profiles") {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => {
+                adminState.profileLookups += 1;
+                return { data: adminState.profile };
+              },
+            }),
+          }),
+          upsert: async (values: unknown, options: unknown) => {
+            adminState.profileUpserts.push({ values, options });
+            return { error: null };
+          },
         };
       }
       if (table === "quiz_answers") {
@@ -88,6 +117,12 @@ describe("submit grading", () => {
   beforeEach(() => {
     adminState.dbQuestions = [];
     adminState.insertedAnswers = null;
+    adminState.existingQuiz = { id: "any-quiz", title: "Any Quiz" };
+    adminState.quizUpsertError = null;
+    adminState.attemptInsertResponses = [];
+    adminState.profile = null;
+    adminState.profileLookups = 0;
+    adminState.profileUpserts = [];
   });
 
   it("grades a catalog quiz from the catalog even when DB question rows exist", async () => {
@@ -159,5 +194,65 @@ describe("submit grading", () => {
     // DB-authored answers ARE recorded per-question
     expect(adminState.insertedAnswers).not.toBeNull();
     expect((adminState.insertedAnswers as unknown[]).length).toBe(2);
+  });
+
+  it("does not replace a customized profile when the failed bootstrap leaves quiz_id missing", async () => {
+    adminState.existingQuiz = null;
+    adminState.quizUpsertError = { message: "quiz bootstrap failed" };
+    adminState.profile = {
+      id: "user-1",
+      display_name: "Customized Player",
+      game_id: "PLAYER-CUSTOM",
+    };
+    adminState.attemptInsertResponses = [
+      {
+        data: null,
+        error: {
+          code: "23503",
+          message: 'violates foreign key constraint "quiz_attempts_quiz_id_fkey"',
+          details: "Key (quiz_id)=(skew-dsa) is not present in table quizzes.",
+        },
+      },
+    ];
+
+    const res = await POST(
+      makeReq("skew-dsa", { answers: [], timeTakenSeconds: 30 }),
+      params("skew-dsa")
+    );
+
+    expect(res.status).toBe(200);
+    expect(adminState.profileLookups).toBe(0);
+    expect(adminState.profileUpserts).toHaveLength(0);
+    expect(adminState.profile?.display_name).toBe("Customized Player");
+  });
+
+  it("inserts a missing profile without overwriting a concurrent profile creation", async () => {
+    adminState.attemptInsertResponses = [
+      {
+        data: null,
+        error: {
+          code: "23503",
+          message: 'violates foreign key constraint "quiz_attempts_user_id_fkey"',
+          details: "Key (user_id)=(user-1) is not present in table profiles.",
+        },
+      },
+      {
+        data: { id: "attempt-2", score: 1, xp: 1, created_at: "2026-01-01" },
+        error: null,
+      },
+    ];
+
+    const res = await POST(
+      makeReq("skew-dsa", { answers: [], timeTakenSeconds: 30 }),
+      params("skew-dsa")
+    );
+
+    expect(res.status).toBe(200);
+    expect(adminState.profileLookups).toBe(1);
+    expect(adminState.profileUpserts).toHaveLength(1);
+    expect(adminState.profileUpserts[0].options).toEqual({
+      onConflict: "id",
+      ignoreDuplicates: true,
+    });
   });
 });

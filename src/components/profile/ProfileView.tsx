@@ -34,7 +34,7 @@ interface ProfileUser {
   display_name: string;
   avatar_url: string | null;
   role: string;
-  created_at: string;
+  created_at: string | null;
 }
 
 interface ProfileStats {
@@ -319,11 +319,13 @@ export function ProfileView() {
                       <span className="inline-flex items-center gap-1.5">
                         <Calendar className="h-3.5 w-3.5 text-white/40" />
                         Joined{" "}
-                        {new Date(user.created_at).toLocaleDateString(undefined, {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
+                        {user.created_at
+                          ? new Date(user.created_at).toLocaleDateString(undefined, {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                            })
+                          : "date unavailable"}
                       </span>
                     </div>
                   </div>

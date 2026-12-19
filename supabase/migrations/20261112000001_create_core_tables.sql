@@ -14,6 +14,43 @@ alter table public.profiles
   add column if not exists role    text not null default 'player'
       check (role in ('player', 'host', 'admin'));
 
+create or replace function public.allocate_game_id(p_user_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  normalized_id text := pg_catalog.upper(pg_catalog.replace(p_user_id::text, '-', ''));
+  candidate text;
+  attempt integer := 0;
+begin
+  loop
+    candidate := case
+      when attempt = 0 then 'PLAYER-' || pg_catalog.right(normalized_id, 8)
+      else 'PLAYER-' || normalized_id || '-' || attempt::text
+    end;
+
+    perform pg_catalog.pg_advisory_xact_lock(
+      pg_catalog.hashtextextended(candidate, 0)
+    );
+
+    if not exists (
+      select 1
+        from public.profiles p
+       where p.game_id = candidate
+         and p.id <> p_user_id
+    ) then
+      return candidate;
+    end if;
+
+    attempt := attempt + 1;
+  end loop;
+end;
+$$;
+
+revoke all on function public.allocate_game_id(uuid) from public, anon, authenticated;
+
 create table if not exists public.quizzes (
   id                text primary key default gen_random_uuid()::text,
   creator_id        uuid references public.profiles (id) on delete set null,

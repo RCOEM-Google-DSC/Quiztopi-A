@@ -12,6 +12,7 @@ import {
   setSessionCookie,
   clearSessionCookie,
 } from "@/lib/auth/session";
+import { sanitizeRedirect } from "@/lib/auth/safeRedirect";
 
 export interface OAuthActionResult {
   success?: boolean;
@@ -273,10 +274,17 @@ export async function resendConfirmationAction(
 }
 
 export async function isDemoConfiguredAction(): Promise<boolean> {
-  return true;
+  return !isSupabaseConfigured();
 }
 
 export async function demoSignInAction(): Promise<AuthActionResult> {
+  if (isSupabaseConfigured()) {
+    return {
+      success: false,
+      error: "Demo sign-in is unavailable while Supabase authentication is configured.",
+    };
+  }
+
   const email = process.env.DEMO_EMAIL?.trim() || "demo@quizcraft.dev";
   const password = process.env.DEMO_PASSWORD?.trim() || "demoPassword123";
 
@@ -288,41 +296,13 @@ export async function demoSignInAction(): Promise<AuthActionResult> {
     provider: "demo",
   });
 
-  if (isSupabaseConfigured()) {
-    try {
-      const supabase = await createClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        const msg = error.message.toLowerCase();
-        if (
-          msg.includes("invalid login credentials") ||
-          msg.includes("user not found")
-        ) {
-          await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              data: {
-                display_name: "Demo Developer",
-              },
-            },
-          });
-        }
-      }
-    } catch {
-    }
-  }
-
   return { success: true };
 }
 
 export async function googleSignInAction(
-  nextDestination = "/quizzes"
+  nextDestination = "/dashboard"
 ): Promise<OAuthActionResult> {
+  const safeNext = sanitizeRedirect(nextDestination, "/dashboard");
   if (!isSupabaseConfigured()) {
     await setSessionCookie({
       id: "00000000-0000-0000-0000-000000000005",
@@ -356,7 +336,7 @@ export async function googleSignInAction(
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(nextDestination)}`,
+        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
       },
     });
 

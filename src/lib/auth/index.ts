@@ -5,6 +5,8 @@ export interface AuthUser {
   email: string | null;
   displayName: string;
   role: "player" | "admin";
+  avatarUrl?: string | null;
+  createdAt?: string | null;
 }
 
 /**
@@ -120,6 +122,9 @@ export const authService = {
         user.email?.split("@")[0] ||
         "Player",
       role: (profile?.role as "player" | "admin") || "player",
+      avatarUrl:
+        user.user_metadata?.avatar_url || user.user_metadata?.picture || null,
+      createdAt: user.created_at ?? null,
     };
   },
 };

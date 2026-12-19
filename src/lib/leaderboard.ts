@@ -6,6 +6,7 @@ export interface LeaderboardEntry {
   rank: number;
   user_id: string;
   username: string;
+  game_id?: string | null;
   avatar_url?: string | null;
   total_xp: number;
   accuracy: number;
@@ -61,6 +62,7 @@ export async function fetchLeaderboard(
       rank: number | string;
       user_id: string;
       username: string;
+      game_id?: string | null;
       avatar_url: string | null;
       total_xp: number | string;
       accuracy: number | string;
@@ -72,6 +74,7 @@ export async function fetchLeaderboard(
       rank: Number(row.rank),
       user_id: row.user_id,
       username: row.username,
+      game_id: row.game_id ?? null,
       avatar_url: row.avatar_url,
       total_xp: Number(row.total_xp),
       accuracy: Number(row.accuracy),

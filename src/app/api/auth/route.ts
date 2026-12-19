@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { authService } from "@/lib/auth";
+import { getCurrentAuthenticatedUser } from "@/lib/auth/current-user";
+import { clearSessionCookie, isSupabaseConfigured } from "@/lib/auth/session";
 
 /**
  * Unified Authentication & OAuth API Endpoint
@@ -12,7 +14,7 @@ import { authService } from "@/lib/auth";
  */
 export async function GET() {
   try {
-    const user = await authService.getCurrentUser();
+    const user = await getCurrentAuthenticatedUser();
     if (!user) {
       return NextResponse.json({ authenticated: false, user: null }, { status: 200 });
     }
@@ -109,7 +111,10 @@ export async function POST(request: NextRequest) {
       }
 
       case "logout": {
-        await authService.signOut();
+        await clearSessionCookie();
+        if (isSupabaseConfigured()) {
+          await authService.signOut();
+        }
         return NextResponse.json(
           { message: "Logged out successfully" },
           { status: 200 }

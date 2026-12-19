@@ -76,8 +76,10 @@ export const LeaderboardRow = forwardRef<HTMLDivElement, LeaderboardRowProps>(
         }}
         onPointerEnter={onHoverStart}
         onPointerLeave={onHoverEnd}
-        className={`group relative w-full text-left outline-none cursor-pointer select-none transition-opacity duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${rowPadding} ${
-          isCurrentUser ? "border-b border-[#c9893a]/75" : "border-b border-[var(--fg)]/[0.08]"
+        className={`group relative w-full text-left outline-none cursor-pointer select-none transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${rowPadding} ${
+          isCurrentUser
+            ? "my-1.5 rounded-2xl border border-[#c9893a]/55 bg-[#c9893a]/[0.11] px-3 sm:px-5 shadow-[0_0_24px_rgba(201,137,58,0.12)]"
+            : "border-b border-[var(--fg)]/[0.08]"
         }`}
         style={{
           opacity: rowOpacity,
@@ -138,7 +140,7 @@ export const LeaderboardRow = forwardRef<HTMLDivElement, LeaderboardRowProps>(
             )}
 
             {isCurrentUser && (
-              <span className="ml-2.5 text-[10px] font-mono text-[#c9893a] tracking-wider uppercase select-none self-center">
+              <span className="ml-2.5 rounded-full border border-[#c9893a]/50 bg-[#c9893a]/20 px-2 py-0.5 text-[10px] font-mono font-semibold text-[#c9893a] tracking-wider uppercase select-none self-center">
                 you
               </span>
             )}
@@ -185,6 +187,7 @@ export const LeaderboardRow = forwardRef<HTMLDivElement, LeaderboardRowProps>(
             <div className="pt-2.5 pb-1 pl-7 sm:pl-11 text-[11px] sm:text-xs font-mono text-[var(--fg)]/55 flex flex-wrap items-center gap-x-5 gap-y-1">
               <span>accuracy {entry.accuracy}%</span>
               <span>quizzes {entry.quizzes_taken}</span>
+              {entry.game_id && <span>id {entry.game_id}</span>}
               <span>category {entry.best_category ?? "General Systems"}</span>
               {entry.streak && entry.streak > 0 ? (
                 <span>streak {entry.streak}d</span>

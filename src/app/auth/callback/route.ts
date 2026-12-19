@@ -12,13 +12,19 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
   // sanitizeRedirect blocks open redirects (?next=https://evil.com)
-  const next = sanitizeRedirect(searchParams.get("next"), "/quizzes");
+  const next = sanitizeRedirect(searchParams.get("next"), "/dashboard");
 
   if (code) {
     try {
       await authService.exchangeCodeForSession(code);
 
-      const response = NextResponse.redirect(new URL(next, origin));
+      const destination = new URL(next, origin);
+      const callbackOrigin = new URL(origin).origin;
+      const redirectUrl =
+        destination.origin === callbackOrigin
+          ? destination
+          : new URL("/dashboard", callbackOrigin);
+      const response = NextResponse.redirect(redirectUrl);
 
       // IMPORTANT: copy the session cookies onto the redirect response
       // explicitly. Cookie writes through the next/headers store can be lost

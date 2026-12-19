@@ -1,9 +1,14 @@
-import { requireUser } from "@/lib/auth/guards";
+import { redirect } from "next/navigation";
+import { getCurrentAuthenticatedUser } from "@/lib/auth/current-user";
 import { ProfileView } from "@/components/profile/ProfileView";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
-  await requireUser("/profile");
+  const user = await getCurrentAuthenticatedUser();
+  if (!user) {
+    redirect("/login?next=%2Fprofile");
+  }
+
   return <ProfileView />;
 }

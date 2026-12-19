@@ -6,37 +6,37 @@ export function sanitizeRedirect(
     return fallback;
   }
 
-  const trimmed = target.trim();
-  if (!trimmed) {
+  let destination = target.trim();
+  if (!destination) {
     return fallback;
   }
 
-  if (!trimmed.startsWith("/")) {
-    return fallback;
+  for (let attempt = 0; attempt < 2 && !destination.startsWith("/"); attempt += 1) {
+    if (!destination.includes("%")) break;
+    try {
+      destination = decodeURIComponent(destination);
+    } catch {
+      return fallback;
+    }
   }
 
-  if (trimmed.startsWith("//") || trimmed.includes("\\")) {
-    return fallback;
-  }
-
-  const lower = trimmed.toLowerCase();
   if (
-    lower.includes("javascript:") ||
-    lower.includes("data:") ||
-    lower.includes("vbscript:") ||
-    lower.includes("http:") ||
-    lower.includes("https:")
+    !destination.startsWith("/") ||
+    destination.startsWith("//") ||
+    destination.includes("\\")
   ) {
     return fallback;
   }
 
-  if (/[\r\n\t\0]/.test(trimmed)) {
+  if (/[\r\n\t\0]/.test(destination)) {
     return fallback;
   }
 
   try {
-    const dummyUrl = new URL(trimmed, "http://localhost");
-    return dummyUrl.pathname + dummyUrl.search + dummyUrl.hash;
+    const baseOrigin = "https://quiztopi.invalid";
+    const resolved = new URL(destination, baseOrigin);
+    if (resolved.origin !== baseOrigin) return fallback;
+    return resolved.pathname + resolved.search + resolved.hash;
   } catch {
     return fallback;
   }
