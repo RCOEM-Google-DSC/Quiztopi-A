@@ -1,20 +1,23 @@
 import { NextResponse } from "next/server";
+import { getCurrentAuthenticatedUser } from "@/lib/auth/current-user";
+import { isSupabaseConfigured } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET() {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const user = await getCurrentAuthenticatedUser();
+    if (!user) {
       return NextResponse.json(
         { error: "Unauthorized. Please log in." },
         { status: 401 }
       );
     }
+
+    if (!isSupabaseConfigured()) {
+      return NextResponse.json({ attempts: [] });
+    }
+
+    const supabase = await createClient();
 
     const { data, error } = await supabase
       .from("quiz_attempts")

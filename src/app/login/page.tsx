@@ -12,7 +12,10 @@ interface LoginPageProps {
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const user = await getCurrentAuthenticatedUser();
+  const user = await getCurrentAuthenticatedUser().catch((error: unknown) => {
+    console.error("Could not check the existing session before login:", error);
+    return null;
+  });
   if (user) {
     redirect("/dashboard");
   }

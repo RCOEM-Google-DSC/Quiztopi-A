@@ -13,6 +13,7 @@ export async function getCurrentAuthenticatedUser(): Promise<AuthUser | null> {
       email: sessionUser.email,
       displayName: sessionUser.displayName,
       role: "player",
+      avatarUrl: sessionUser.avatarUrl ?? null,
     };
   }
 

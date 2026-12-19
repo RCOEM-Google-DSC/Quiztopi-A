@@ -12,7 +12,10 @@ interface SignupPageProps {
 }
 
 export default async function SignupPage({ searchParams }: SignupPageProps) {
-  const user = await getCurrentAuthenticatedUser();
+  const user = await getCurrentAuthenticatedUser().catch((error: unknown) => {
+    console.error("Could not check the existing session before signup:", error);
+    return null;
+  });
   if (user) {
     redirect("/dashboard");
   }

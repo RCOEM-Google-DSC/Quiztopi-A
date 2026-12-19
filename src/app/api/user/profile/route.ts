@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getCurrentAuthenticatedUser } from "@/lib/auth/current-user";
+import { getSessionUser, isSupabaseConfigured, setSessionCookie } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -13,24 +15,42 @@ const updateProfileSchema = z.object({
 
 export async function GET() {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const authenticatedUser = await getCurrentAuthenticatedUser();
+    if (!authenticatedUser) {
       return NextResponse.json(
         { error: "Unauthorized. Please log in." },
         { status: 401 }
       );
     }
 
+    if (!isSupabaseConfigured()) {
+      const sessionUser = await getSessionUser();
+      if (!sessionUser) {
+        return NextResponse.json(
+          { error: "Unauthorized. Please log in." },
+          { status: 401 }
+        );
+      }
+      return NextResponse.json({
+        user: {
+          id: sessionUser.id,
+          email: sessionUser.email,
+          game_id: null,
+          avatar_url: sessionUser.avatarUrl ?? null,
+          display_name: sessionUser.displayName,
+          role: "player",
+          created_at: null,
+        },
+      });
+    }
+
+    const supabase = await createClient();
+
     // Fetch the user's profile details from PostgreSQL
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("id, game_id, display_name, avatar_url, role, created_at")
-      .eq("id", user.id)
+      .eq("id", authenticatedUser.id)
       .maybeSingle();
 
     if (profileError) {
@@ -43,20 +63,13 @@ export async function GET() {
     return NextResponse.json(
       {
         user: {
-          id: user.id,
-          email: user.email,
+          id: authenticatedUser.id,
+          email: authenticatedUser.email,
           game_id: profile?.game_id ?? null,
-          avatar_url:
-            profile?.avatar_url ??
-            user.user_metadata?.avatar_url ??
-            user.user_metadata?.picture ??
-            null,
-          display_name:
-            profile?.display_name ??
-            user.user_metadata?.display_name ??
-            user.email?.split("@")[0],
+          avatar_url: profile?.avatar_url ?? authenticatedUser.avatarUrl ?? null,
+          display_name: profile?.display_name ?? authenticatedUser.displayName,
           role: profile?.role ?? "player",
-          created_at: profile?.created_at ?? user.created_at,
+          created_at: profile?.created_at ?? authenticatedUser.createdAt ?? null,
         },
       },
       { status: 200 }
@@ -71,13 +84,8 @@ export async function GET() {
 
 export async function PATCH(request: Request) {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const authenticatedUser = await getCurrentAuthenticatedUser();
+    if (!authenticatedUser) {
       return NextResponse.json(
         { error: "Unauthorized. Please log in." },
         { status: 401 }
@@ -93,12 +101,35 @@ export async function PATCH(request: Request) {
     }
 
     const { displayName } = parsed.data;
+    if (!isSupabaseConfigured()) {
+      const sessionUser = await getSessionUser();
+      if (!sessionUser) {
+        return NextResponse.json(
+          { error: "Unauthorized. Please log in." },
+          { status: 401 }
+        );
+      }
+      await setSessionCookie({ ...sessionUser, displayName });
+      return NextResponse.json({
+        user: {
+          id: sessionUser.id,
+          email: sessionUser.email,
+          game_id: null,
+          avatar_url: sessionUser.avatarUrl ?? null,
+          display_name: displayName,
+          role: "player",
+          created_at: null,
+        },
+      });
+    }
+
+    const supabase = await createClient();
     const admin = createAdminClient();
 
     const { data: updated, error: updateError } = await admin
       .from("profiles")
       .update({ display_name: displayName })
-      .eq("id", user.id)
+      .eq("id", authenticatedUser.id)
       .select("id, game_id, display_name, avatar_url, role, created_at")
       .maybeSingle();
 
@@ -117,17 +148,13 @@ export async function PATCH(request: Request) {
     return NextResponse.json(
       {
         user: {
-          id: user.id,
-          email: user.email,
+          id: authenticatedUser.id,
+          email: authenticatedUser.email,
           game_id: updated?.game_id ?? null,
-          avatar_url:
-            updated?.avatar_url ??
-            user.user_metadata?.avatar_url ??
-            user.user_metadata?.picture ??
-            null,
+          avatar_url: updated?.avatar_url ?? authenticatedUser.avatarUrl ?? null,
           display_name: updated?.display_name ?? displayName,
           role: updated?.role ?? "player",
-          created_at: updated?.created_at ?? user.created_at,
+          created_at: updated?.created_at ?? authenticatedUser.createdAt ?? null,
         },
       },
       { status: 200 }

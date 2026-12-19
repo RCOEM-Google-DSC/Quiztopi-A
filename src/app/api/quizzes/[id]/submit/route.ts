@@ -178,7 +178,12 @@ export async function POST(
 
     // If the user signed up before the auth->profiles trigger existed, the insert
     // fails with a foreign-key violation (23503). Bootstrap their profile and retry once.
-    if (attemptError?.code === "23503") {
+    const isProfileForeignKeyError =
+      attemptError?.code === "23503" &&
+      (attemptError.message.includes("quiz_attempts_user_id_fkey") ||
+        attemptError.details?.includes("Key (user_id)") === true);
+
+    if (isProfileForeignKeyError) {
       const displayName =
         user.user_metadata?.display_name ||
         user.user_metadata?.name ||
@@ -189,9 +194,16 @@ export async function POST(
       const avatarUrl =
         user.user_metadata?.avatar_url || user.user_metadata?.picture || null;
 
-      const { error: profileUpsertError } = await admin
+      const { data: existingProfile, error: profileLookupError } = await admin
         .from("profiles")
-        .upsert(
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profileLookupError) {
+        console.error("Profile bootstrap lookup failed:", profileLookupError.message);
+      } else if (!existingProfile) {
+        const { error: profileInsertError } = await admin.from("profiles").upsert(
           {
             id: user.id,
             display_name: displayName,
@@ -199,29 +211,30 @@ export async function POST(
             avatar_url: avatarUrl,
             role: "player",
           },
-          { onConflict: "id" }
+          { onConflict: "id", ignoreDuplicates: true }
         );
 
-      if (!profileUpsertError) {
-        const retry = await admin
-          .from("quiz_attempts")
-          .insert({
-            quiz_id: quizId,
-            quiz_name: quizName,
-            user_id: user.id,
-            score,
-            xp,
-            total_questions: totalQuestions,
-            correct_count: correctCount,
-            completed_at: now,
-            time_taken_seconds: timeTaken,
-          })
-          .select("id, score, xp, created_at")
-          .single();
-        attempt = retry.data;
-        attemptError = retry.error;
-      } else {
-        console.error("Profile bootstrap upsert failed:", profileUpsertError.message);
+        if (profileInsertError) {
+          console.error("Profile bootstrap insert failed:", profileInsertError.message);
+        } else {
+          const retry = await admin
+            .from("quiz_attempts")
+            .insert({
+              quiz_id: quizId,
+              quiz_name: quizName,
+              user_id: user.id,
+              score,
+              xp,
+              total_questions: totalQuestions,
+              correct_count: correctCount,
+              completed_at: now,
+              time_taken_seconds: timeTaken,
+            })
+            .select("id, score, xp, created_at")
+            .single();
+          attempt = retry.data;
+          attemptError = retry.error;
+        }
       }
     }
 

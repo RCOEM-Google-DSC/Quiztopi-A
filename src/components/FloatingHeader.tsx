@@ -17,6 +17,7 @@ export function FloatingHeader() {
   const [user, setUser] = useState<HeaderUser | null>(null);
   const [authLoaded, setAuthLoaded] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
 
   const isQuizzes = pathname === "/quizzes" || pathname.startsWith("/quizzes/");
   const isLeaderboard = pathname === "/leaderboard";
@@ -72,16 +73,31 @@ export function FloatingHeader() {
   const handleSignOut = async () => {
     if (isSigningOut) return;
     setIsSigningOut(true);
+    setSignOutError(null);
     try {
-      await fetch("/api/auth", {
+      const response = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "logout" }),
       });
+      if (!response.ok) {
+        const body: unknown = await response.json().catch(() => null);
+        const message =
+          typeof body === "object" &&
+          body !== null &&
+          "error" in body &&
+          typeof body.error === "string"
+            ? body.error
+            : "Sign out failed. Please try again.";
+        throw new Error(message);
+      }
       setUser(null);
       window.location.href = "/";
     } catch (err) {
       console.error("Sign out error:", err);
+      setSignOutError(
+        err instanceof Error ? err.message : "Sign out failed. Please try again."
+      );
       setIsSigningOut(false);
     }
   };
@@ -224,6 +240,14 @@ export function FloatingHeader() {
           <div className="h-8 w-20 rounded-full bg-white/5 animate-pulse" aria-hidden="true" />
         )}
       </div>
+      {signOutError && (
+        <p
+          role="alert"
+          className="absolute right-2 top-full mt-2 rounded-lg border border-red-400/30 bg-[#1a1012] px-3 py-2 text-xs text-red-200 shadow-lg"
+        >
+          {signOutError}
+        </p>
+      )}
     </header>
   );
 }

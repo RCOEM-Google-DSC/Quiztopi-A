@@ -274,10 +274,17 @@ export async function resendConfirmationAction(
 }
 
 export async function isDemoConfiguredAction(): Promise<boolean> {
-  return true;
+  return !isSupabaseConfigured();
 }
 
 export async function demoSignInAction(): Promise<AuthActionResult> {
+  if (isSupabaseConfigured()) {
+    return {
+      success: false,
+      error: "Demo sign-in is unavailable while Supabase authentication is configured.",
+    };
+  }
+
   const email = process.env.DEMO_EMAIL?.trim() || "demo@quizcraft.dev";
   const password = process.env.DEMO_PASSWORD?.trim() || "demoPassword123";
 
@@ -288,35 +295,6 @@ export async function demoSignInAction(): Promise<AuthActionResult> {
     avatarUrl: null,
     provider: "demo",
   });
-
-  if (isSupabaseConfigured()) {
-    try {
-      const supabase = await createClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        const msg = error.message.toLowerCase();
-        if (
-          msg.includes("invalid login credentials") ||
-          msg.includes("user not found")
-        ) {
-          await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              data: {
-                display_name: "Demo Developer",
-              },
-            },
-          });
-        }
-      }
-    } catch {
-    }
-  }
 
   return { success: true };
 }

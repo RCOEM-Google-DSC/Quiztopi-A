@@ -18,7 +18,13 @@ export async function GET(request: NextRequest) {
     try {
       await authService.exchangeCodeForSession(code);
 
-      const response = NextResponse.redirect(new URL(next, origin));
+      const destination = new URL(next, origin);
+      const callbackOrigin = new URL(origin).origin;
+      const redirectUrl =
+        destination.origin === callbackOrigin
+          ? destination
+          : new URL("/dashboard", callbackOrigin);
+      const response = NextResponse.redirect(redirectUrl);
 
       // IMPORTANT: copy the session cookies onto the redirect response
       // explicitly. Cookie writes through the next/headers store can be lost

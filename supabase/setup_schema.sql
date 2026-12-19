@@ -42,6 +42,43 @@ begin
   end if;
 end $$;
 
+create or replace function public.allocate_game_id(p_user_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  normalized_id text := pg_catalog.upper(pg_catalog.replace(p_user_id::text, '-', ''));
+  candidate text;
+  attempt integer := 0;
+begin
+  loop
+    candidate := case
+      when attempt = 0 then 'PLAYER-' || pg_catalog.right(normalized_id, 8)
+      else 'PLAYER-' || normalized_id || '-' || attempt::text
+    end;
+
+    perform pg_catalog.pg_advisory_xact_lock(
+      pg_catalog.hashtextextended(candidate, 0)
+    );
+
+    if not exists (
+      select 1
+        from public.profiles p
+       where p.game_id = candidate
+         and p.id <> p_user_id
+    ) then
+      return candidate;
+    end if;
+
+    attempt := attempt + 1;
+  end loop;
+end;
+$$;
+
+revoke all on function public.allocate_game_id(uuid) from public, anon, authenticated;
+
 create table if not exists public.quizzes (
   id                text primary key default gen_random_uuid()::text,
   creator_id        uuid references public.profiles (id) on delete set null,
@@ -139,26 +176,36 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_game_id text;
 begin
-  insert into public.profiles (id, display_name, game_id, avatar_url, role)
-  values (
-    new.id,
-    coalesce(
-      nullif(btrim(new.raw_user_meta_data ->> 'display_name'), ''),
-      nullif(btrim(new.raw_user_meta_data ->> 'name'), ''),
-      nullif(btrim(new.raw_user_meta_data ->> 'full_name'), ''),
-      split_part(coalesce(new.email, ''), '@', 1),
-      'player'
-    ),
-    'PLAYER-' || upper(right(replace(new.id::text, '-', ''), 8)),
-    coalesce(
-      nullif(btrim(new.raw_user_meta_data ->> 'avatar_url'), ''),
-      nullif(btrim(new.raw_user_meta_data ->> 'picture'), '')
-    ),
-    'player'
-  )
-  on conflict (id) do nothing;
-  return new;
+  v_game_id := public.allocate_game_id(new.id);
+
+  loop
+    begin
+      insert into public.profiles (id, display_name, game_id, avatar_url, role)
+      values (
+        new.id,
+        coalesce(
+          nullif(btrim(new.raw_user_meta_data ->> 'display_name'), ''),
+          nullif(btrim(new.raw_user_meta_data ->> 'name'), ''),
+          nullif(btrim(new.raw_user_meta_data ->> 'full_name'), ''),
+          split_part(coalesce(new.email, ''), '@', 1),
+          'player'
+        ),
+        v_game_id,
+        coalesce(
+          nullif(btrim(new.raw_user_meta_data ->> 'avatar_url'), ''),
+          nullif(btrim(new.raw_user_meta_data ->> 'picture'), '')
+        ),
+        'player'
+      )
+      on conflict (id) do nothing;
+      return new;
+    exception when unique_violation then
+      v_game_id := public.allocate_game_id(new.id);
+    end;
+  end loop;
 end;
 $$;
 
@@ -169,25 +216,68 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Backfill profiles for users who signed up BEFORE the trigger existed
-insert into public.profiles (id, display_name, game_id, avatar_url, role)
-select
-  u.id,
-  coalesce(
-    nullif(btrim(u.raw_user_meta_data ->> 'display_name'), ''),
-    nullif(btrim(u.raw_user_meta_data ->> 'name'), ''),
-    nullif(btrim(u.raw_user_meta_data ->> 'full_name'), ''),
-    split_part(coalesce(u.email, ''), '@', 1),
-    'player'
-  ),
-  'PLAYER-' || upper(right(replace(u.id::text, '-', ''), 8)),
-  coalesce(
-    nullif(btrim(u.raw_user_meta_data ->> 'avatar_url'), ''),
-    nullif(btrim(u.raw_user_meta_data ->> 'picture'), '')
-  ),
-  'player'
-from auth.users u
-on conflict (id) do nothing;
+-- Backfill profiles for users who signed up BEFORE the trigger existed.
+do $$
+declare
+  v_user record;
+  v_game_id text;
+begin
+  for v_user in
+    select id, email, raw_user_meta_data
+      from auth.users
+     order by id
+  loop
+    select nullif(p.game_id, '')
+      into v_game_id
+      from public.profiles p
+     where p.id = v_user.id;
+
+    if v_game_id is null then
+      v_game_id := public.allocate_game_id(v_user.id);
+    end if;
+
+    loop
+      begin
+        insert into public.profiles as existing_profile (
+          id, display_name, game_id, avatar_url, role
+        )
+        values (
+          v_user.id,
+          coalesce(
+            nullif(btrim(v_user.raw_user_meta_data ->> 'display_name'), ''),
+            nullif(btrim(v_user.raw_user_meta_data ->> 'name'), ''),
+            nullif(btrim(v_user.raw_user_meta_data ->> 'full_name'), ''),
+            split_part(coalesce(v_user.email, ''), '@', 1),
+            'player'
+          ),
+          v_game_id,
+          coalesce(
+            nullif(btrim(v_user.raw_user_meta_data ->> 'avatar_url'), ''),
+            nullif(btrim(v_user.raw_user_meta_data ->> 'picture'), '')
+          ),
+          'player'
+        )
+        on conflict (id) do update
+          set game_id = coalesce(
+                nullif(existing_profile.game_id, ''),
+                excluded.game_id
+              ),
+              display_name = coalesce(
+                nullif(existing_profile.display_name, ''),
+                excluded.display_name
+              ),
+              avatar_url = coalesce(
+                existing_profile.avatar_url,
+                excluded.avatar_url
+              );
+        exit;
+      exception when unique_violation then
+        v_game_id := public.allocate_game_id(v_user.id);
+      end;
+    end loop;
+  end loop;
+end;
+$$;
 
 -- Backfill quiz_name where missing
 update public.quiz_attempts a
@@ -243,8 +333,12 @@ alter table public.questions     enable row level security;
 alter table public.quiz_attempts enable row level security;
 alter table public.quiz_answers  enable row level security;
 
-revoke update on public.profiles from authenticated;
+revoke all on public.profiles from public, anon;
+revoke insert, update, delete on public.profiles from authenticated;
+grant select on public.profiles to authenticated;
 grant  update (display_name, avatar_url) on public.profiles to authenticated;
+grant select, insert on public.profiles to service_role;
+grant update (display_name) on public.profiles to service_role;
 
 drop policy if exists "profiles_select" on public.profiles;
 create policy "profiles_select" on public.profiles
@@ -257,10 +351,16 @@ create policy "profiles_update_own" on public.profiles
   with check (auth.uid() = id);
 
 drop policy if exists "Quizzes are viewable by everyone" on public.quizzes;
+drop policy if exists "quizzes_public_select" on public.quizzes;
+create policy "quizzes_public_select" on public.quizzes
+  for select to anon
+  using (is_published);
+
 drop policy if exists "quizzes_select" on public.quizzes;
 create policy "quizzes_select" on public.quizzes
   for select to authenticated
   using (is_published or creator_id = auth.uid() or public.is_admin());
+grant select on public.quizzes to anon, authenticated;
 
 drop policy if exists "quizzes_write" on public.quizzes;
 create policy "quizzes_write" on public.quizzes
@@ -293,13 +393,15 @@ create policy "questions_write" on public.questions
     where q.id = quiz_id and (q.creator_id = auth.uid() or public.is_admin())
   ));
 
--- Scores are public so the live leaderboard updates for both signed-in and anonymous viewers.
+-- Public leaderboard data is exposed through its RPC, not raw attempt rows.
 revoke insert, update, delete on public.quiz_attempts from anon, authenticated;
 revoke insert, update, delete on public.quiz_answers  from anon, authenticated;
+revoke select on public.quiz_attempts from public, anon;
+grant select on public.quiz_attempts to authenticated;
 
 drop policy if exists "attempts_select" on public.quiz_attempts;
 create policy "attempts_select" on public.quiz_attempts
-  for select to anon, authenticated using (true);
+  for select to authenticated using (true);
 
 drop policy if exists "answers_select_own" on public.quiz_answers;
 create policy "answers_select_own" on public.quiz_answers
@@ -419,6 +521,27 @@ revoke execute on function public.leaderboard(text) from public;
 grant execute on function public.leaderboard(text) to anon, authenticated;
 
 -- 7. Drop legacy unused Wave-1 leaderboard objects if present
+do $$
+begin
+  if to_regclass('public.attempts') is not null then
+    execute $copy$
+      insert into public.quiz_attempts (
+        id, quiz_id, quiz_name, user_id, score, xp, total_questions, correct_count,
+        completed_at, created_at
+      )
+      select a.id, a.quiz_id, coalesce(q.title, a.quiz_id), a.user_id,
+             coalesce(a.score, 0),
+             coalesce(a.xp_earned, a.score, 0),
+             coalesce(a.total_questions, 0), coalesce(a.correct_count, 0),
+             a.created_at, a.created_at
+        from public.attempts a
+        left join public.quizzes q on q.id = a.quiz_id
+      on conflict (id) do nothing
+    $copy$;
+  end if;
+end;
+$$;
+
 drop trigger if exists on_attempt_inserted on public.attempts;
 drop function if exists public.handle_new_attempt();
 drop function if exists public.get_leaderboard(text);
