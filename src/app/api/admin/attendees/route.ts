@@ -20,10 +20,12 @@ export async function GET() {
       .select(`
         id,
         quiz_id,
+        quiz_name,
         score,
         xp,
         total_questions,
         correct_count,
+        time_taken_seconds,
         completed_at,
         created_at,
         user_id,
@@ -42,19 +44,24 @@ export async function GET() {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    const formatted = (attendees ?? []).map((row: any) => ({
-      attemptId: row.id,
-      quizId: row.quiz_id,
-      quizTitle: row.quizzes?.title || "Quiz",
-      userId: row.user_id,
-      displayName: row.profiles?.display_name || "Unknown Player",
-      gameId: row.profiles?.game_id || "N/A",
-      score: row.score,
-      xp: row.xp ?? row.score,
-      totalQuestions: row.total_questions || 0,
-      correctCount: row.correct_count || 0,
-      completedAt: row.completed_at || row.created_at,
-    }));
+    const formatted = (attendees ?? []).map((row: any) => {
+      const profileRel = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+      const quizRel = Array.isArray(row.quizzes) ? row.quizzes[0] : row.quizzes;
+      return {
+        attemptId: row.id,
+        quizId: row.quiz_id,
+        quizTitle: row.quiz_name || quizRel?.title || row.quiz_id || "Quiz",
+        userId: row.user_id,
+        displayName: profileRel?.display_name || "Unknown Player",
+        gameId: profileRel?.game_id || "N/A",
+        score: row.score,
+        xp: row.xp ?? row.score,
+        totalQuestions: row.total_questions || 0,
+        correctCount: row.correct_count || 0,
+        timeTakenSeconds: row.time_taken_seconds ?? null,
+        completedAt: row.completed_at || row.created_at,
+      };
+    });
 
     return NextResponse.json({ attendees: formatted }, { status: 200 });
   } catch {

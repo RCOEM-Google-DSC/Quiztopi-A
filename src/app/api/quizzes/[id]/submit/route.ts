@@ -160,7 +160,7 @@ export async function POST(
     // 4. Record attempt into quiz_attempts table (triggers realtime leaderboard).
     //    Service role only: direct client inserts are revoked at the RLS layer
     //    so no one can fake scores outside this route.
-    const { data: attempt, error: attemptError } = await admin
+    let { data: attempt, error: attemptError } = await admin
       .from("quiz_attempts")
       .insert({
         quiz_id: quizId,
@@ -175,6 +175,68 @@ export async function POST(
       })
       .select("id, score, xp, created_at")
       .single();
+
+    // If the user signed up before the auth->profiles trigger existed, the insert
+    // fails with a foreign-key violation (23503). Bootstrap their profile and retry once.
+    const isProfileForeignKeyError =
+      attemptError?.code === "23503" &&
+      (attemptError.message.includes("quiz_attempts_user_id_fkey") ||
+        attemptError.details?.includes("Key (user_id)") === true);
+
+    if (isProfileForeignKeyError) {
+      const displayName =
+        user.user_metadata?.display_name ||
+        user.user_metadata?.name ||
+        user.user_metadata?.full_name ||
+        user.email?.split("@")[0] ||
+        "Player";
+      const gameId = `PLAYER-${user.id.replace(/-/g, "").slice(-8).toUpperCase()}`;
+      const avatarUrl =
+        user.user_metadata?.avatar_url || user.user_metadata?.picture || null;
+
+      const { data: existingProfile, error: profileLookupError } = await admin
+        .from("profiles")
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profileLookupError) {
+        console.error("Profile bootstrap lookup failed:", profileLookupError.message);
+      } else if (!existingProfile) {
+        const { error: profileInsertError } = await admin.from("profiles").upsert(
+          {
+            id: user.id,
+            display_name: displayName,
+            game_id: gameId,
+            avatar_url: avatarUrl,
+            role: "player",
+          },
+          { onConflict: "id", ignoreDuplicates: true }
+        );
+
+        if (profileInsertError) {
+          console.error("Profile bootstrap insert failed:", profileInsertError.message);
+        } else {
+          const retry = await admin
+            .from("quiz_attempts")
+            .insert({
+              quiz_id: quizId,
+              quiz_name: quizName,
+              user_id: user.id,
+              score,
+              xp,
+              total_questions: totalQuestions,
+              correct_count: correctCount,
+              completed_at: now,
+              time_taken_seconds: timeTaken,
+            })
+            .select("id, score, xp, created_at")
+            .single();
+          attempt = retry.data;
+          attemptError = retry.error;
+        }
+      }
+    }
 
     const saved = Boolean(attempt?.id) && !attemptError;
 
@@ -211,9 +273,12 @@ export async function POST(
 
     return NextResponse.json(
       {
-        message: "Quiz submitted successfully",
+        message: saved
+          ? "Quiz submitted successfully"
+          : "Quiz graded, but score could not be saved to the database.",
         attemptId: attempt?.id ?? null,
         saved,
+        saveError: attemptError?.message ?? null,
         score,
         xp,
         correctCount,

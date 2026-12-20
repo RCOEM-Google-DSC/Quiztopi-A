@@ -12,12 +12,39 @@ describe("sanitizeRedirectUrl", () => {
 
   it("permits safe relative application routes", () => {
     expect(sanitizeRedirectUrl("/quizzes")).toBe("/quizzes");
+    expect(sanitizeRedirectUrl("/quizzes?topic=history")).toBe(
+      "/quizzes?topic=history"
+    );
     expect(sanitizeRedirectUrl("/leaderboard")).toBe("/leaderboard");
     expect(sanitizeRedirectUrl("/quizzes/c-plus-plus-20")).toBe(
       "/quizzes/c-plus-plus-20"
     );
     expect(sanitizeRedirectUrl("/leaderboard?tab=weekly&scope=global")).toBe(
       "/leaderboard?tab=weekly&scope=global"
+    );
+  });
+
+  it("preserves encoded destinations and their query through repeated validation", () => {
+    const encoded = encodeURIComponent("/quizzes?topic=history");
+    const onceDecoded = sanitizeRedirectUrl(encoded);
+    const twiceDecoded = sanitizeRedirectUrl(onceDecoded);
+
+    expect(onceDecoded).toBe("/quizzes?topic=history");
+    expect(twiceDecoded).toBe("/quizzes?topic=history");
+    expect(new URL(twiceDecoded, "https://quiztopi.example").origin).toBe(
+      "https://quiztopi.example"
+    );
+    expect(
+      sanitizeRedirectUrl("%252Fquizzes%253Ftopic%253Dhistory")
+    ).toBe("/quizzes?topic=history");
+  });
+
+  it("validates the resolved destination while allowing URL-like query values", () => {
+    expect(
+      sanitizeRedirectUrl("/quizzes?return=https%3A%2F%2Fexample.com")
+    ).toBe("/quizzes?return=https%3A%2F%2Fexample.com");
+    expect(sanitizeRedirectUrl(encodeURIComponent("//evil.com"))).toBe(
+      "/quizzes"
     );
   });
 

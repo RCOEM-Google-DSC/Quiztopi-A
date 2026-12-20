@@ -9,9 +9,14 @@ export const getOptionalUser = cache(async (): Promise<AuthUser | null> => {
 });
 
 /** Protects player pages and actions: redirects to /login if unauthenticated. */
-export async function requireUser(): Promise<AuthUser> {
+export async function requireUser(redirectTo?: string): Promise<AuthUser> {
   const user = await getOptionalUser();
-  if (!user) redirect("/login");
+  if (!user) {
+    const target = redirectTo
+      ? `/login?next=${encodeURIComponent(redirectTo)}`
+      : "/login";
+    redirect(target);
+  }
   return user;
 }
 

@@ -3,9 +3,10 @@
 import { Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, RotateCcw, Trophy, Award, Clock } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, RotateCcw, Trophy, Award, Clock } from "lucide-react";
 import { getQuizById } from "@/lib/quizzes";
 import { ElasticButton } from "@/components/ElasticButton";
+import { FloatingHeader } from "@/components/FloatingHeader";
 
 function ResultContent() {
   const params = useParams();
@@ -17,11 +18,15 @@ function ResultContent() {
   const total = parseInt(searchParams.get("total") || (quiz ? String(quiz.questions.length) : "1"), 10);
   const xp = parseInt(searchParams.get("xp") || "0", 10);
   const time = parseInt(searchParams.get("time") || "0", 10);
+  const savedParam = searchParams.get("saved");
+  const saveError = searchParams.get("saveError");
+  const notSaved = savedParam === "0";
 
   const accuracy = Math.round((score / Math.max(1, total)) * 100);
 
   return (
-    <main className="min-h-screen bg-[#0b0a09] text-white px-6 pt-20 pb-24">
+    <main className="min-h-screen bg-[#0b0a09] text-white px-6 pt-28 pb-24">
+      <FloatingHeader />
       <div className="mx-auto max-w-4xl">
         <Link
           href="/quizzes"
@@ -43,6 +48,20 @@ function ResultContent() {
             <p className="mt-2 text-sm text-white/50">
               Your telemetry and memory state have been validated.
             </p>
+
+            {notSaved && (
+              <div
+                role="alert"
+                className="mt-6 w-full max-w-xl rounded-2xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-left font-mono text-xs text-amber-200"
+              >
+                <p className="font-semibold uppercase tracking-wider text-amber-300">
+                  XP not saved to leaderboard
+                </p>
+                <p className="mt-1 text-amber-100/80">
+                  {saveError || "Your attempt could not be persisted. Check your login session and database schema."}
+                </p>
+              </div>
+            )}
 
             <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
               <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center">
@@ -89,9 +108,17 @@ function ResultContent() {
                 <ElasticButton tone="dark">
                   <span className="flex items-center gap-2">
                     <Trophy className="h-4 w-4" />
-                    <span>View Leaderboard</span>
+                    <span>View leaderboard</span>
                   </span>
                 </ElasticButton>
+              </Link>
+              <Link
+                href="/dashboard"
+                data-cursor="DASH"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-medium text-white/85 transition-colors hover:border-[#4FB3D4]/50 hover:bg-[#4FB3D4]/10 hover:text-white"
+              >
+                <LayoutDashboard className="h-4 w-4 text-[#4FB3D4]" />
+                <span>Back to dashboard</span>
               </Link>
             </div>
           </div>

@@ -13,6 +13,7 @@ import {
   ArrowUpDown,
 } from "lucide-react";
 import { quizzes, categories, type Quiz } from "@/lib/quizzes";
+import { fetchUserAttempts, getBestQuizScores } from "@/lib/user-activity";
 
 type Props = {
   onSelectBook: (quiz: Quiz, element?: HTMLElement) => void;
@@ -38,6 +39,22 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [dbQuizzes, setDbQuizzes] = useState<Quiz[]>([]);
   const [hideHardcoded, setHideHardcoded] = useState(false);
+  const [bestScores, setBestScores] = useState<Record<string, { correct: number; total: number }>>({});
+
+  useEffect(() => {
+    let active = true;
+    fetchUserAttempts()
+      .then((attempts) => {
+        if (!active) return;
+        setBestScores(getBestQuizScores(attempts));
+      })
+      .catch(() => {
+        // Logged out or attempts endpoint unavailable — keep catalog clean.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const syncFlag = () => {
@@ -389,7 +406,7 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
                 className="group relative flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1.5 focus:outline-none"
               >
                 {/* Folder Tab */}
-                <div className="flex items-end">
+                <div className="flex items-end justify-between gap-2">
                   <div
                     className="inline-flex items-center gap-2 rounded-t-xl border border-b-0 px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider shadow-sm"
                     style={{
@@ -402,6 +419,11 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
                     <span>{quiz.number}</span>
                     <span className="opacity-75">· {quiz.category}</span>
                   </div>
+                  {bestScores[quiz.id] && (
+                    <span className="mb-1 inline-flex items-center rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                      Best: {bestScores[quiz.id].correct}/{bestScores[quiz.id].total}
+                    </span>
+                  )}
                 </div>
 
                 {/* Folder Body */}
@@ -510,6 +532,11 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
                 </div>
 
                 <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0 font-mono text-[11px] text-white/60">
+                  {bestScores[quiz.id] && (
+                    <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      Best: {bestScores[quiz.id].correct}/{bestScores[quiz.id].total}
+                    </span>
+                  )}
                   <span
                     className={`rounded-full border px-2.5 py-0.5 text-[10px] uppercase tracking-wider font-semibold ${DIFFICULTY_STYLES[quiz.difficulty]}`}
                   >

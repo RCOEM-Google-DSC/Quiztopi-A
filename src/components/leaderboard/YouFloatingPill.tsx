@@ -2,11 +2,17 @@
 
 interface YouFloatingPillProps {
   rank: number | null;
+  totalXp?: number | null;
   isVisible: boolean;
   onClick: () => void;
 }
 
-export function YouFloatingPill({ rank, isVisible, onClick }: YouFloatingPillProps) {
+export function YouFloatingPill({
+  rank,
+  totalXp = null,
+  isVisible,
+  onClick,
+}: YouFloatingPillProps) {
   if (!rank) return null;
 
   return (
@@ -19,12 +25,18 @@ export function YouFloatingPill({ rank, isVisible, onClick }: YouFloatingPillPro
       }}
     >
       <button
+        type="button"
         onClick={onClick}
         data-cursor="SCROLL"
-        className="inline-flex items-center gap-2 rounded-full border border-[var(--fg)]/15 bg-[var(--bg)]/90 px-4 py-1.5 text-xs font-mono text-[var(--fg)]/75 backdrop-blur-md transition-colors duration-300 hover:border-[var(--fg)]/35 hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]/50 shadow-sm"
+        className="inline-flex items-center gap-2 rounded-full border border-[#c9893a]/50 bg-[var(--bg)]/95 px-4 py-2 text-xs font-mono text-[var(--fg)] backdrop-blur-md transition-colors duration-300 hover:border-[#c9893a] hover:bg-[#c9893a]/15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#c9893a] shadow-[0_8px_30px_rgba(0,0,0,0.35)]"
       >
-        <span>You are #{String(rank).padStart(2, "0")}</span>
-        <span className="text-[10px] text-[#c9893a]">↑</span>
+        <span>
+          Your rank: #{rank}
+          {totalXp !== null && totalXp !== undefined
+            ? ` · ${totalXp.toLocaleString()} XP`
+            : ""}
+        </span>
+        <span className="text-[11px] text-[#c9893a]">↑</span>
       </button>
     </div>
   );

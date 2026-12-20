@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import {
   LeaderboardEntry,
@@ -8,6 +9,7 @@ import {
   fetchLeaderboard,
 } from "@/lib/leaderboard";
 import { createClient } from "@/lib/supabase/client";
+import { FloatingHeader } from "@/components/FloatingHeader";
 import { RangeTabs } from "@/components/leaderboard/RangeTabs";
 import { LeaderboardRow } from "@/components/leaderboard/LeaderboardRow";
 import { YouFloatingPill } from "@/components/leaderboard/YouFloatingPill";
@@ -36,24 +38,54 @@ export default function LeaderboardPage() {
   const [rankDeltas, setRankDeltas] = useState<Record<string, number>>({});
   const [secondsAgo, setSecondsAgo] = useState(0);
   const [userRowOffscreen, setUserRowOffscreen] = useState(false);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(
-    "00000000-0000-0000-0000-000000000004"
-  );
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [realtimeLive, setRealtimeLive] = useState(false);
 
   const rowElements = useRef<Map<string, HTMLDivElement>>(new Map());
   const rowPositions = useRef<Map<string, number>>(new Map());
   const rafScrollId = useRef<number | null>(null);
+  const rangeRef = useRef<LeaderboardRange>(range);
+  const entriesRef = useRef<LeaderboardEntry[]>(entries);
 
-  const loadData = useCallback(async (selectedRange: LeaderboardRange) => {
-    setLoading(true);
+  useEffect(() => {
+    rangeRef.current = range;
+  }, [range]);
+
+  useEffect(() => {
+    entriesRef.current = entries;
+  }, [entries]);
+
+  const loadData = useCallback(async (selectedRange: LeaderboardRange, silent = false) => {
+    if (!silent) setLoading(true);
     try {
+      const prevRanks = new Map(entriesRef.current.map((e) => [e.user_id, e.rank]));
       const data = await fetchLeaderboard(selectedRange);
+
+      if (silent) {
+        const prevPositions = new Map<string, number>();
+        rowElements.current.forEach((el, id) => {
+          prevPositions.set(id, el.getBoundingClientRect().top);
+        });
+        rowPositions.current = prevPositions;
+
+        const newDeltas: Record<string, number> = {};
+        data.forEach((entry) => {
+          const oldRank = prevRanks.get(entry.user_id);
+          if (oldRank !== undefined && oldRank !== entry.rank) {
+            newDeltas[entry.user_id] = oldRank - entry.rank;
+          }
+        });
+        if (Object.keys(newDeltas).length > 0) {
+          setRankDeltas(newDeltas);
+        }
+      }
+
       setEntries(data);
       setSecondsAgo(0);
     } catch {
-      setEntries([]);
+      if (!silent) setEntries([]);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
@@ -83,9 +115,7 @@ export default function LeaderboardPage() {
     if (isConfigured) {
       const supabase = createClient();
       supabase.auth.getUser().then(({ data }) => {
-        if (data?.user) {
-          setCurrentUserId(data.user.id);
-        }
+        setCurrentUserId(data?.user?.id ?? null);
       });
 
       const channel = supabase
@@ -94,61 +124,29 @@ export default function LeaderboardPage() {
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "quiz_attempts" },
           (payload) => {
-            const newAttempt = payload.new as {
-              user_id: string;
-              xp: number;
-            };
-            if (!newAttempt || !newAttempt.user_id) return;
-
-            setEntries((prev) => {
-              const prevPositions = new Map<string, number>();
-              rowElements.current.forEach((el, id) => {
-                prevPositions.set(id, el.getBoundingClientRect().top);
-              });
-              rowPositions.current = prevPositions;
-
-              const gain = Number(newAttempt.xp) || 120;
+            const newAttempt = payload.new as { user_id?: string };
+            if (newAttempt?.user_id) {
               setLivePulseId(newAttempt.user_id);
-              setTimeout(() => setLivePulseId(null), 1200);
-
-              const updated = prev.map((item) => {
-                if (item.user_id === newAttempt.user_id) {
-                  return {
-                    ...item,
-                    total_xp: item.total_xp + gain,
-                    quizzes_taken: item.quizzes_taken + 1,
-                  };
-                }
-                return item;
-              });
-
-              updated.sort((a, b) => {
-                if (b.total_xp !== a.total_xp) {
-                  return b.total_xp - a.total_xp;
-                }
-                return b.accuracy - a.accuracy;
-              });
-
-              const newDeltas: Record<string, number> = {};
-              const reRanked = updated.map((entry, idx) => {
-                const newRank = idx + 1;
-                newDeltas[entry.user_id] = entry.rank - newRank;
-                return {
-                  ...entry,
-                  rank: newRank,
-                };
-              });
-
-              setRankDeltas(newDeltas);
-              setSecondsAgo(0);
-              return reRanked;
-            });
+              setTimeout(() => setLivePulseId(null), 1400);
+            }
+            // Refetch authoritative rankings so new players appear and retake
+            // best-attempt-per-quiz math stays exact for the active timeframe.
+            loadData(rangeRef.current, true);
           }
         )
-        .subscribe();
+        .subscribe((status) => {
+          setRealtimeLive(status === "SUBSCRIBED");
+        });
+
+      const pollInterval = setInterval(() => {
+        if (document.hidden) return;
+        loadData(rangeRef.current, true);
+      }, 15000);
 
       return () => {
+        clearInterval(pollInterval);
         supabase.removeChannel(channel);
+        setRealtimeLive(false);
       };
     } else {
       const interval = setInterval(() => {
@@ -209,7 +207,7 @@ export default function LeaderboardPage() {
 
       return () => clearInterval(interval);
     }
-  }, []);
+  }, [loadData]);
 
   const updateScrollLens = useCallback(() => {
     const center = window.innerHeight / 2;
@@ -227,9 +225,13 @@ export default function LeaderboardPage() {
       const myEl = rowElements.current.get(currentUserId);
       if (myEl) {
         const r = myEl.getBoundingClientRect();
-        const isOff = r.bottom < 60 || r.top > window.innerHeight - 60;
+        const isOff = r.bottom < 80 || r.top > window.innerHeight - 60;
         setUserRowOffscreen((prev) => (prev !== isOff ? isOff : prev));
+      } else {
+        setUserRowOffscreen(false);
       }
+    } else {
+      setUserRowOffscreen(false);
     }
   }, [currentUserId]);
 
@@ -311,9 +313,18 @@ export default function LeaderboardPage() {
     <main
       className={`${instrumentSans.variable} ${jetbrainsMono.variable} relative min-h-screen w-full bg-[var(--bg)] text-[var(--fg)] selection:bg-[#c9893a]/30 selection:text-[var(--fg)] font-sans antialiased pb-32`}
     >
-      <div className="mx-auto w-full max-w-4xl px-6 sm:px-12 lg:px-16 pt-10 sm:pt-16">
+      <FloatingHeader />
+      <div className="mx-auto w-full max-w-4xl px-6 sm:px-12 lg:px-16 pt-28 sm:pt-32">
         <header className="flex items-center justify-between border-b border-[var(--fg)]/[0.12] pb-3 text-xs font-mono tracking-wider text-[var(--fg)]/50 uppercase select-none">
-          <span>Leaderboard</span>
+          <span className="inline-flex items-center gap-2">
+            <span>Leaderboard</span>
+            {realtimeLive && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-500">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live
+              </span>
+            )}
+          </span>
           <span className="tabular-nums">updated {secondsAgo}s ago</span>
         </header>
 
@@ -326,31 +337,50 @@ export default function LeaderboardPage() {
         </nav>
 
         <section aria-label="Rankings ledger" className="mt-12 w-full">
-          {entries.map((entry, index) => (
-            <LeaderboardRow
-              key={entry.user_id}
-              ref={(node) => {
-                if (node) rowElements.current.set(entry.user_id, node);
-                else rowElements.current.delete(entry.user_id);
-              }}
-              entry={entry}
-              index={index}
-              isCurrentUser={entry.user_id === currentUserId}
-              isAnyHovered={hoveredUserId !== null}
-              isHovered={hoveredUserId === entry.user_id}
-              mounted={mounted}
-              rankDelta={rankDeltas[entry.user_id] ?? 0}
-              hasLivePulse={livePulseId === entry.user_id}
-              onHoverStart={() => setHoveredUserId(entry.user_id)}
-              onHoverEnd={() => setHoveredUserId(null)}
-            />
-          ))}
+          {loading && entries.length === 0 ? (
+            <div className="py-16 text-center font-mono text-xs text-[var(--fg)]/45">
+              Loading rankings…
+            </div>
+          ) : entries.length === 0 ? (
+            <div className="rounded-2xl border border-[var(--fg)]/10 px-6 py-16 text-center">
+              <p className="font-mono text-xs text-[var(--fg)]/55">
+                No ranked players for this timeframe yet.
+              </p>
+              <Link
+                href="/quizzes"
+                className="mt-4 inline-flex items-center rounded-full border border-[var(--fg)]/20 px-4 py-2 text-xs font-mono text-[var(--fg)]/80 hover:border-[var(--fg)]/40 hover:text-[var(--fg)] transition-colors"
+              >
+                Take a quiz to claim #1 →
+              </Link>
+            </div>
+          ) : (
+            entries.map((entry, index) => (
+              <LeaderboardRow
+                key={entry.user_id}
+                ref={(node) => {
+                  if (node) rowElements.current.set(entry.user_id, node);
+                  else rowElements.current.delete(entry.user_id);
+                }}
+                entry={entry}
+                index={index}
+                isCurrentUser={entry.user_id === currentUserId}
+                isAnyHovered={hoveredUserId !== null}
+                isHovered={hoveredUserId === entry.user_id}
+                mounted={mounted}
+                rankDelta={rankDeltas[entry.user_id] ?? 0}
+                hasLivePulse={livePulseId === entry.user_id}
+                onHoverStart={() => setHoveredUserId(entry.user_id)}
+                onHoverEnd={() => setHoveredUserId(null)}
+              />
+            ))
+          )}
         </section>
       </div>
 
       <YouFloatingPill
         rank={currentUserEntry ? currentUserEntry.rank : null}
-        isVisible={userRowOffscreen}
+        totalXp={currentUserEntry ? currentUserEntry.total_xp : null}
+        isVisible={Boolean(currentUserEntry) && userRowOffscreen}
         onClick={handleScrollToMyRow}
       />
     </main>
