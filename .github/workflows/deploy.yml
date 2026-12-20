@@ -56,6 +56,8 @@ jobs:
       - name: Rolling deploy EC2-2 then EC2-1
         env:
           IMAGE: ${{ needs.build-and-push.outputs.image }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
           EC2_USER: ${{ secrets.EC2_USER }}
           EC2_1_HOST: ${{ secrets.EC2_1_HOST }}
@@ -68,6 +70,7 @@ jobs:
           for HOST in "$EC2_2_HOST" "$EC2_1_HOST"; do
             echo "Deploying to $HOST..."
             ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=no "${EC2_USER}@${HOST}" "
+              echo '$GHCR_TOKEN' | docker login ghcr.io -u '$GHCR_USER' --password-stdin &&
               docker pull '$IMAGE' &&
               docker stop quizcraft || true &&
               docker rm quizcraft || true &&
