@@ -17,7 +17,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   UserCog,
-  FlaskConical,
   RefreshCw,
   Search,
   Eye,
@@ -81,30 +80,7 @@ export function AdminDashboard({
   const [quizFilter, setQuizFilter] = useState<"all" | "published" | "draft">("all");
   const [userSearch, setUserSearch] = useState("");
   const [userRoleFilter, setUserRoleFilter] = useState<"all" | "admin" | "player">("all");
-  const [hideHardcoded, setHideHardcoded] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      setHideHardcoded(localStorage.getItem("qc_hide_hardcoded_quizzes") === "true");
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const handleToggleHardcoded = () => {
-    const next = !hideHardcoded;
-    setHideHardcoded(next);
-    try {
-      if (next) {
-        localStorage.setItem("qc_hide_hardcoded_quizzes", "true");
-      } else {
-        localStorage.removeItem("qc_hide_hardcoded_quizzes");
-      }
-    } catch {
-      // ignore
-    }
-  };
 
   const loadAdminData = useCallback(async () => {
     setLoadingList(true);
@@ -688,37 +664,6 @@ export function AdminDashboard({
           )}
         </section>
 
-        {/* Testing Only Tools */}
-        <section className="mt-12">
-          <div className="rounded-2xl border border-dashed border-orange-300/35 bg-[#121215] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-300/40 bg-orange-300/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-orange-300">
-                  <FlaskConical className="h-3 w-3" />
-                  <span>Testing Only</span>
-                </span>
-                <h3 className="text-sm font-semibold text-white">
-                  Hardcoded Quizzes Toggle
-                </h3>
-              </div>
-              <p className="text-xs text-white/55">
-                Hide built-in hardcoded quizzes on <code className="text-orange-200">/quizzes</code> to test database quizzes in isolation.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleToggleHardcoded}
-              className={`shrink-0 rounded-full border px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
-                hideHardcoded
-                  ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
-                  : "border-rose-500/40 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
-              }`}
-            >
-              {hideHardcoded ? "Restore Hardcoded Quizzes" : "Remove Hardcoded Quizzes"}
-            </button>
-          </div>
-        </section>
       </div>
     </main>
   );
