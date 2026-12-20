@@ -12,7 +12,7 @@ import {
   List,
   ArrowUpDown,
 } from "lucide-react";
-import { quizzes, categories, type Quiz } from "@/lib/quizzes";
+import { categories, type Quiz } from "@/lib/quizzes";
 import { fetchUserAttempts, getBestQuizScores } from "@/lib/user-activity";
 
 type Props = {
@@ -38,7 +38,6 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [dbQuizzes, setDbQuizzes] = useState<Quiz[]>([]);
-  const [hideHardcoded, setHideHardcoded] = useState(false);
   const [bestScores, setBestScores] = useState<Record<string, { correct: number; total: number }>>({});
 
   useEffect(() => {
@@ -57,55 +56,39 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
   }, []);
 
   useEffect(() => {
-    const syncFlag = () => {
-      try {
-        setHideHardcoded(localStorage.getItem("qc_hide_hardcoded_quizzes") === "true");
-      } catch {
-        setHideHardcoded(false);
-      }
-    };
-    syncFlag();
-    window.addEventListener("storage", syncFlag);
-    return () => window.removeEventListener("storage", syncFlag);
-  }, []);
-
-  useEffect(() => {
     let active = true;
     fetch("/api/quizzes")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !Array.isArray(data?.quizzes)) return;
-        const staticIds = new Set(quizzes.map((q) => q.id));
-        const mapped: Quiz[] = data.quizzes
-          .filter((row: { id: string }) => !staticIds.has(row.id))
-          .map(
-            (
-              row: {
-                id: string;
-                title: string;
-                description: string | null;
-                time_per_question: number;
-              },
-              idx: number
-            ) => ({
-              id: row.id,
-              number: String(quizzes.length + idx + 1).padStart(2, "0"),
-              spineTitle: row.title.slice(0, 12),
-              spineSubtitle: "Community Quiz",
-              title: row.title,
-              category: "Systems",
-              difficulty: "Medium",
-              xp: 300,
-              questionCount: 1,
-              timeMinutes: Math.max(1, Math.round((row.time_per_question || 30) / 10)),
-              accentColor: "from-cyan-400 via-sky-300 to-transparent",
-              description: row.description || "Custom quiz created in Admin Studio.",
-              bgHex: "#4FB3D4",
-              textHex: "#0a0a0a",
-              borderHex: "#3898b8",
-              questions: [],
-            })
-          );
+        const mapped: Quiz[] = data.quizzes.map(
+          (
+            row: {
+              id: string;
+              title: string;
+              description: string | null;
+              time_per_question: number;
+            },
+            idx: number
+          ) => ({
+            id: row.id,
+            number: String(idx + 1).padStart(2, "0"),
+            spineTitle: row.title.slice(0, 12),
+            spineSubtitle: "Community Quiz",
+            title: row.title,
+            category: "Systems",
+            difficulty: "Medium",
+            xp: 300,
+            questionCount: 1,
+            timeMinutes: Math.max(1, Math.round((row.time_per_question || 30) / 10)),
+            accentColor: "from-cyan-400 via-sky-300 to-transparent",
+            description: row.description || "Custom quiz created in Admin Studio.",
+            bgHex: "#4FB3D4",
+            textHex: "#0a0a0a",
+            borderHex: "#3898b8",
+            questions: [],
+          })
+        );
         setDbQuizzes(mapped);
       })
       .catch(() => {});
@@ -114,10 +97,7 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
     };
   }, []);
 
-  const allQuizzes = useMemo(
-    () => (hideHardcoded ? dbQuizzes : [...quizzes, ...dbQuizzes]),
-    [hideHardcoded, dbQuizzes]
-  );
+  const allQuizzes = dbQuizzes;
 
   const handleOpenQuiz = useCallback(
     async (quiz: Quiz, element: HTMLElement) => {
