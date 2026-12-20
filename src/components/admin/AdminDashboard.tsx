@@ -53,6 +53,14 @@ interface AdminUserItem {
   created_at: string;
 }
 
+type StatsRange = "day" | "week" | "month";
+
+const STATS_RANGES: readonly { value: StatsRange; label: string; windowLabel: string }[] = [
+  { value: "day", label: "Day", windowLabel: "Last 24 Hours" },
+  { value: "week", label: "Week", windowLabel: "Last 7 Days" },
+  { value: "month", label: "Month", windowLabel: "Last 30 Days" },
+];
+
 export function AdminDashboard({
   adminId,
   adminName,
@@ -60,6 +68,8 @@ export function AdminDashboard({
   adminId: string;
   adminName: string;
 }) {
+  const [statsRange, setStatsRange] = useState<StatsRange>("week");
+  const [loadingStats, setLoadingStats] = useState(false);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [quizzes, setQuizzes] = useState<DbQuizItem[]>([]);
   const [users, setUsers] = useState<AdminUserItem[]>([]);
@@ -92,19 +102,29 @@ export function AdminDashboard({
     }
   };
 
+  const fetchStats = useCallback(async (range: StatsRange) => {
+    setLoadingStats(true);
+    try {
+      const res = await fetch(`/api/admin/stats?range=${range}`);
+      if (res.ok) {
+        const s = await res.json();
+        setStats(s);
+      }
+    } catch {
+      // ignore transient network errors
+    } finally {
+      setLoadingStats(false);
+    }
+  }, []);
+
   const loadAdminData = useCallback(async () => {
     setLoadingList(true);
     try {
-      const [statsRes, quizzesRes, usersRes] = await Promise.all([
-        fetch("/api/admin/stats"),
+      const [quizzesRes, usersRes] = await Promise.all([
         fetch("/api/quizzes?all=true"),
         fetch("/api/admin/users"),
       ]);
 
-      if (statsRes.ok) {
-        const s = await statsRes.json();
-        setStats(s);
-      }
       if (quizzesRes.ok) {
         const q = await quizzesRes.json();
         setQuizzes(q.quizzes ?? []);
@@ -123,6 +143,10 @@ export function AdminDashboard({
   useEffect(() => {
     loadAdminData();
   }, [loadAdminData]);
+
+  useEffect(() => {
+    fetchStats(statsRange);
+  }, [statsRange, fetchStats]);
 
   const handleDeleteQuiz = async (id: string) => {
     setDeletingId(id);
@@ -212,12 +236,82 @@ export function AdminDashboard({
           </div>
         </div>
 
+        {/* Compact Timeframe Slider (Day / Week / Month) */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-xs uppercase tracking-wider text-white/60">
+              Overview
+            </span>
+            <span className="rounded-full border border-orange-300/35 bg-orange-300/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-orange-300">
+              {STATS_RANGES.find((r) => r.value === statsRange)?.windowLabel}
+            </span>
+            {loadingStats && (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-orange-300" />
+            )}
+          </div>
+
+          {(() => {
+            const rangeIdx = Math.max(
+              0,
+              STATS_RANGES.findIndex((r) => r.value === statsRange)
+            );
+            const pct = (rangeIdx / (STATS_RANGES.length - 1)) * 100;
+            return (
+              <div className="w-52 rounded-2xl border border-orange-300/20 bg-[#121215] px-3.5 py-2 space-y-1">
+                <div className="relative flex items-center h-4">
+                  <div className="relative w-full h-2 rounded-full border border-white/15 bg-[#09090b] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-orange-300 transition-[width] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-3.5 w-4 rounded-full border border-[#09090b] bg-orange-200 shadow-[0_0_8px_rgba(253,186,116,0.45)] transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+                    style={{ left: `${pct}%` }}
+                  />
+                  <input
+                    type="range"
+                    min={0}
+                    max={STATS_RANGES.length - 1}
+                    step={1}
+                    value={rangeIdx}
+                    onChange={(e) => {
+                      const next = STATS_RANGES[Number(e.target.value)];
+                      if (next) setStatsRange(next.value);
+                    }}
+                    aria-label="Stats timeframe"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  {STATS_RANGES.map((r) => (
+                    <button
+                      key={r.value}
+                      type="button"
+                      onClick={() => setStatsRange(r.value)}
+                      className={`font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                        statsRange === r.value
+                          ? "text-orange-300 font-bold"
+                          : "text-white/40 hover:text-white/80"
+                      }`}
+                    >
+                      {r.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+
         {/* Summary Stats */}
         <div className="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="rounded-2xl border border-orange-300/20 bg-[#121215] p-5 flex items-center justify-between">
             <div>
               <span className="font-mono text-[10px] uppercase tracking-widest text-white/50">
-                Total Users
+                New Users
               </span>
               <p className="mt-1 font-mono text-3xl font-semibold text-white tabular-nums">
                 {stats ? stats.totalUsers : "—"}
@@ -231,7 +325,7 @@ export function AdminDashboard({
           <div className="rounded-2xl border border-orange-300/20 bg-[#121215] p-5 flex items-center justify-between">
             <div>
               <span className="font-mono text-[10px] uppercase tracking-widest text-white/50">
-                Total Quizzes
+                New Quizzes
               </span>
               <p className="mt-1 font-mono text-3xl font-semibold text-white tabular-nums">
                 {stats ? stats.totalQuizzes : "—"}
@@ -245,7 +339,7 @@ export function AdminDashboard({
           <div className="rounded-2xl border border-orange-300/20 bg-[#121215] p-5 flex items-center justify-between">
             <div>
               <span className="font-mono text-[10px] uppercase tracking-widest text-white/50">
-                Total Attempts
+                Quiz Attempts
               </span>
               <p className="mt-1 font-mono text-3xl font-semibold text-white tabular-nums">
                 {stats ? stats.totalAttempts : "—"}
