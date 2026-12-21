@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { passwordError } from "@/lib/auth/password";
 import { authService } from "@/lib/auth";
 import { getCurrentAuthenticatedUser } from "@/lib/auth/current-user";
 import { clearSessionCookie, isSupabaseConfigured } from "@/lib/auth/session";
@@ -41,21 +42,10 @@ export async function POST(request: NextRequest) {
             { status: 400 }
           );
         }
-        if (typeof password !== "string" || password.length < 8) {
-          return NextResponse.json(
-            { error: "Password must be at least 8 characters long." },
-            { status: 400 }
-          );
-        }
-        if (
-          !/[A-Za-z]/.test(password) ||
-          !/[0-9]/.test(password) ||
-          !/[^A-Za-z0-9]/.test(password)
-        ) {
-          return NextResponse.json(
-            { error: "Password must contain at least one letter, one number, and one special character." },
-            { status: 400 }
-          );
+        // Single source of truth: src/lib/auth/password.ts
+        const passwordProblem = passwordError(password);
+        if (passwordProblem) {
+          return NextResponse.json({ error: passwordProblem }, { status: 400 });
         }
 
         const result = await authService.signUp(email, password, displayName);

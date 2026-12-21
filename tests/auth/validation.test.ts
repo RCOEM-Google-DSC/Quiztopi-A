@@ -59,17 +59,17 @@ describe("signInSchema", () => {
 });
 
 describe("signUpSchema", () => {
-  it("validates valid sign up payload with 8+ char password", () => {
+  it("validates valid sign up payload with a strong password", () => {
     const result = signUpSchema.safeParse({
       displayName: "Linus Torvalds",
       email: "linus@kernel.org",
-      password: "securepassword",
+      password: "securepass1!",
     });
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.displayName).toBe("Linus Torvalds");
       expect(result.data.email).toBe("linus@kernel.org");
-      expect(result.data.password).toBe("securepassword");
+      expect(result.data.password).toBe("securepass1!");
     }
   });
 
@@ -104,7 +104,7 @@ describe("signUpSchema", () => {
     const result = signUpSchema.safeParse({
       displayName: "  Grace Hopper  ",
       email: "  grace@navy.mil  ",
-      password: "compilerqueen8",
+      password: "compilerqueen8!",
     });
     expect(result.success).toBe(true);
     if (result.success) {
