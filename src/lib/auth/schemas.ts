@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passwordError } from "@/lib/auth/password";
 
 export const signInSchema = z.object({
   email: z
@@ -26,9 +27,12 @@ export const signUpSchema = z.object({
     .toLowerCase()
     .min(1, "Email is required")
     .email("Invalid email format"),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters"),
+  password: z.string().superRefine((password, ctx) => {
+    const problem = passwordError(password);
+    if (problem) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["password"], message: problem });
+    }
+  }),
 });
 
 export type SignUpInput = z.infer<typeof signUpSchema>;
