@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { authService } from "@/lib/auth";
+import { getPublicOrigin } from "@/lib/auth/origin";
 import { sanitizeRedirect } from "@/lib/auth/safeRedirect";
 
 /**
@@ -9,7 +10,8 @@ import { sanitizeRedirect } from "@/lib/auth/safeRedirect";
  * Exchanging code establishes verified session cookies.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  const origin = getPublicOrigin(request);
   const code = searchParams.get("code");
   // sanitizeRedirect blocks open redirects (?next=https://evil.com)
   const next = sanitizeRedirect(searchParams.get("next"), "/dashboard");
