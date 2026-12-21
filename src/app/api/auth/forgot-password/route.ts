@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getPublicOrigin } from "@/lib/auth/origin";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     }
 
     const supabase = await createClient();
-    const { origin } = new URL(request.url);
+    const origin = getPublicOrigin(request);
     const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent("/reset-password")}`;
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
