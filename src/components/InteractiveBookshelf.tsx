@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 import {
   Clock,
   Award,
-  Folder,
+  Gift,
   Search,
   ArrowUpRight,
   BookOpen,
@@ -70,24 +70,29 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
               time_per_question: number;
             },
             idx: number
-          ) => ({
-            id: row.id,
-            number: String(idx + 1).padStart(2, "0"),
-            spineTitle: row.title.slice(0, 12),
-            spineSubtitle: "Community Quiz",
-            title: row.title,
-            category: "Systems",
-            difficulty: "Medium",
-            xp: 300,
-            questionCount: 1,
-            timeMinutes: Math.max(1, Math.round((row.time_per_question || 30) / 10)),
-            accentColor: "from-cyan-400 via-sky-300 to-transparent",
-            description: row.description || "Custom quiz created in Admin Studio.",
-            bgHex: "#4FB3D4",
-            textHex: "#0a0a0a",
-            borderHex: "#3898b8",
-            questions: [],
-          })
+          ) => {
+            const isCherry = idx % 2 === 1;
+            return {
+              id: row.id,
+              number: String(idx + 1).padStart(2, "0"),
+              spineTitle: row.title.slice(0, 12),
+              spineSubtitle: "Community Quiz",
+              title: row.title,
+              category: "Systems",
+              difficulty: "Medium",
+              xp: 300,
+              questionCount: 1,
+              timeMinutes: Math.max(1, Math.round((row.time_per_question || 30) / 10)),
+              accentColor: isCherry
+                ? "from-[#7c1d2b] via-[#5a131e] to-transparent"
+                : "from-[#123524] via-[#0b1c13] to-transparent",
+              description: row.description || "Custom quiz created in Admin Studio.",
+              bgHex: isCherry ? "#7c1d2b" : "#112a1d",
+              textHex: "#f7f3e8",
+              borderHex: "#f3cf68",
+              questions: [],
+            };
+          }
         );
         setDbQuizzes(mapped);
       })
@@ -221,26 +226,26 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
     <section className="relative w-full pt-28 sm:pt-32 pb-16 px-4 sm:px-8 select-none">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex flex-col gap-2">
-          <span className="font-mono text-xs uppercase tracking-widest text-[#4FB3D4]">
+          <span className="font-pixel text-xs uppercase tracking-[0.18em] text-[#f3cf68]">
             Quiz Library
           </span>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-            Choose a quiz folder
+          <h1 className="font-pixel-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#f7f3e8]">
+            Unwrap a quiz parcel
           </h1>
-          <p className="text-sm text-white/55 max-w-xl">
-            Pick any topic folder below to open the quiz and test your mastery.
+          <p className="text-sm text-[#f7f3e8]/65 max-w-xl">
+            Pick any wrapped parcel below to open the quiz and test your mastery.
           </p>
         </div>
 
         <div className="mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-white/40 pointer-events-none" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#f3cf68]/70 pointer-events-none" />
               <input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search quizzes..."
-                className="w-56 sm:w-64 rounded-full border border-white/10 bg-white/5 pl-9 pr-4 py-2 text-xs text-white placeholder:text-white/40 outline-none focus:border-white/30 backdrop-blur-md transition-colors"
+                className="font-pixel w-56 sm:w-64 rounded-none border border-[#f3cf68]/35 bg-[#0b1c13] pl-9 pr-4 py-2 text-xs text-[#f7f3e8] placeholder:text-[#f7f3e8]/45 outline-none focus:border-[#f7dc84] transition-colors"
               />
             </div>
 
@@ -252,10 +257,10 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`rounded-full px-4 py-2 text-xs transition-colors ${
+                    className={`font-pixel rounded-none border px-3.5 py-2 text-[11px] uppercase tracking-wider transition-colors ${
                       isActive
-                        ? "bg-white text-black font-semibold shadow-sm"
-                        : "text-white/60 hover:text-white hover:bg-white/5"
+                        ? "border-[#f7dc84]/85 bg-metallic-gold text-[#0b1911] font-semibold shadow-[2px_2px_0_0_#7c1d2b]"
+                        : "border-[#f3cf68]/20 bg-[#0b1c13]/80 text-[#f7f3e8]/70 hover:border-[#f3cf68]/50 hover:text-white"
                     }`}
                   >
                     {cat}
@@ -265,18 +270,18 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 font-mono text-xs text-white/45">
+          <div className="flex items-center gap-3 font-pixel text-xs text-[#f7f3e8]/65">
             <span className="flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="h-2 w-2 rounded-none bg-[#f3cf68] animate-pulse" />
               <span>
-                {filteredQuizzes.length} of {allQuizzes.length} Folders
+                {filteredQuizzes.length} of {allQuizzes.length} Parcels
               </span>
             </span>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-[#4FB3D4] hover:text-white underline text-[11px] transition-colors"
+                className="text-[#f3cf68] hover:text-white underline text-[11px] transition-colors"
               >
                 Reset
               </button>
@@ -285,9 +290,9 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
         </div>
 
         {/* Difficulty Filters, Sort Control & View Toggle */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-y border-white/10 py-3">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-y border-[#f3cf68]/25 py-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-white/40">
+            <span className="mr-1 font-pixel text-[11px] uppercase tracking-wider text-[#f3cf68]/75">
               Difficulty:
             </span>
             {DIFFICULTIES.map((diff) => {
@@ -297,12 +302,12 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
                   key={diff}
                   type="button"
                   onClick={() => setSelectedDifficulty(diff)}
-                  className={`rounded-full border px-3 py-1 font-mono text-[11px] transition-colors ${
+                  className={`font-pixel rounded-none border px-3 py-1 text-[11px] uppercase tracking-wider transition-colors ${
                     isActive
                       ? diff === "All"
-                        ? "border-white/40 bg-white/15 text-white font-semibold"
+                        ? "border-[#f7dc84]/75 bg-[#7c1d2b] text-[#f7dc84] font-semibold"
                         : `${DIFFICULTY_STYLES[diff]} font-semibold`
-                      : "border-white/10 bg-transparent text-white/55 hover:border-white/25 hover:text-white"
+                      : "border-[#f3cf68]/20 bg-transparent text-[#f7f3e8]/65 hover:border-[#f3cf68]/50 hover:text-white"
                   }`}
                 >
                   {diff}
@@ -313,12 +318,12 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
 
           <div className="flex items-center gap-2.5">
             <div className="relative flex items-center">
-              <ArrowUpDown className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-white/45" />
+              <ArrowUpDown className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#f3cf68]/75" />
               <select
                 aria-label="Sort quizzes"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="appearance-none rounded-full border border-white/10 bg-[#121215] pl-8 pr-7 py-1.5 font-mono text-[11px] text-white/80 outline-none focus:border-white/30 cursor-pointer"
+                className="font-pixel appearance-none rounded-none border border-[#f3cf68]/35 bg-[#0b1c13] pl-8 pr-7 py-1.5 text-[11px] text-[#f7f3e8]/90 outline-none focus:border-[#f7dc84] cursor-pointer"
               >
                 <option value="default">Sort: Default</option>
                 <option value="xp-desc">Sort: Highest XP</option>
@@ -326,15 +331,15 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
               </select>
             </div>
 
-            <div className="flex items-center rounded-full border border-white/10 bg-white/5 p-0.5">
+            <div className="flex items-center rounded-none border border-[#f3cf68]/35 bg-[#0b1c13] p-0.5">
               <button
                 type="button"
                 aria-label="Grid view"
                 onClick={() => setViewMode("grid")}
-                className={`rounded-full p-1.5 transition-colors ${
+                className={`rounded-none p-1.5 transition-colors ${
                   viewMode === "grid"
-                    ? "bg-white text-black"
-                    : "text-white/55 hover:text-white"
+                    ? "bg-metallic-gold text-[#0b1911]"
+                    : "text-[#f7f3e8]/60 hover:text-white"
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
@@ -343,10 +348,10 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
                 type="button"
                 aria-label="List view"
                 onClick={() => setViewMode("list")}
-                className={`rounded-full p-1.5 transition-colors ${
+                className={`rounded-none p-1.5 transition-colors ${
                   viewMode === "list"
-                    ? "bg-white text-black"
-                    : "text-white/55 hover:text-white"
+                    ? "bg-metallic-gold text-[#0b1911]"
+                    : "text-[#f7f3e8]/60 hover:text-white"
                 }`}
               >
                 <List className="h-3.5 w-3.5" />
@@ -356,191 +361,190 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
         </div>
 
         {filteredQuizzes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/[0.02] py-16 px-6 text-center">
-            <p className="font-mono text-xs text-white/55">
-              No quiz folders match the current filters.
+          <div className="flex flex-col items-center justify-center rounded-none border border-[#f3cf68]/30 bg-[#0b1c13] py-16 px-6 text-center">
+            <p className="font-pixel text-xs text-[#f7f3e8]/65">
+              No quiz parcels match the current filters.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-4 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs text-white hover:bg-white/20 transition-colors"
+              className="font-pixel mt-4 rounded-none border border-[#f7dc84]/75 bg-metallic-gold px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#0b1911] shadow-[2px_2px_0_0_#7c1d2b] hover:brightness-105 transition"
             >
-              Show all folders
+              Show all parcels
             </button>
           </div>
         ) : viewMode === "grid" ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredQuizzes.map((quiz) => (
-              <div
-                key={quiz.id}
-                data-cursor="OPEN"
-                role="button"
-                tabIndex={0}
-                onClick={(e) => handleOpenQuiz(quiz, e.currentTarget)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleOpenQuiz(quiz, e.currentTarget);
-                  }
-                }}
-                className="group relative flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1.5 focus:outline-none"
-              >
-                {/* Folder Tab */}
-                <div className="flex items-end justify-between gap-2">
-                  <div
-                    className="inline-flex items-center gap-2 rounded-t-xl border border-b-0 px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider shadow-sm"
-                    style={{
-                      backgroundColor: quiz.bgHex,
-                      color: quiz.textHex,
-                      borderColor: quiz.borderHex,
-                    }}
-                  >
-                    <Folder className="h-3.5 w-3.5" />
-                    <span>{quiz.number}</span>
-                    <span className="opacity-75">· {quiz.category}</span>
-                  </div>
-                  {bestScores[quiz.id] && (
-                    <span className="mb-1 inline-flex items-center rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-                      Best: {bestScores[quiz.id].correct}/{bestScores[quiz.id].total}
-                    </span>
-                  )}
-                </div>
-
-                {/* Folder Body */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            {filteredQuizzes.map((quiz, idx) => {
+              const isCherryWrap = idx % 2 === 1;
+              return (
                 <div
-                  className="relative flex flex-1 flex-col justify-between rounded-b-2xl rounded-tr-2xl border border-white/10 bg-[#121215] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-colors duration-200 group-hover:border-white/25 group-hover:bg-[#17171b]"
-                  style={{
-                    borderTopWidth: "3px",
-                    borderTopColor: quiz.bgHex,
+                  key={quiz.id}
+                  data-cursor="OPEN"
+                  data-snow-surface
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => handleOpenQuiz(quiz, e.currentTarget)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleOpenQuiz(quiz, e.currentTarget);
+                    }
                   }}
+                  className="group relative flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-x-0.5 hover:-translate-y-1 focus:outline-none"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span
-                        className="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold"
-                        style={{
-                          backgroundColor: quiz.bgHex,
-                          color: quiz.textHex,
-                        }}
-                      >
-                        {quiz.spineTitle}
-                      </span>
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider font-semibold ${DIFFICULTY_STYLES[quiz.difficulty]}`}
-                      >
-                        {quiz.difficulty}
-                      </span>
+                  {/* Pixel Bow & Gift Tag */}
+                  <div className="flex items-end justify-between gap-2 px-1">
+                    <div className="inline-flex items-center gap-2 rounded-none border border-b-0 border-[#f7dc84]/85 bg-metallic-gold px-3 py-1.5 font-pixel text-[11px] font-bold uppercase tracking-wider text-[#0b1911] shadow-[2px_-1px_0_0_rgba(0,0,0,0.4)]">
+                      <Gift className="h-3.5 w-3.5" />
+                      <span>#{quiz.number}</span>
+                      <span className="opacity-75">· {quiz.category}</span>
                     </div>
-
-                    <h2 className="text-lg font-semibold text-white leading-snug group-hover:text-white">
-                      {quiz.title}
-                    </h2>
-                    <p className="mt-2 text-xs text-white/60 leading-relaxed line-clamp-2">
-                      {quiz.description}
-                    </p>
+                    {bestScores[quiz.id] && (
+                      <span className="mb-1 inline-flex items-center rounded-none border border-[#f3cf68]/50 bg-[#0b1c13] px-2.5 py-0.5 font-pixel text-[10px] font-semibold text-[#f7dc84]">
+                        Best: {bestScores[quiz.id].correct}/{bestScores[quiz.id].total}
+                      </span>
+                    )}
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3.5 font-mono text-[11px] text-white/55">
-                    <div className="flex items-center gap-3">
-                      <span className="flex items-center gap-1">
-                        <BookOpen className="h-3.5 w-3.5 text-white/40" />
-                        {quiz.questionCount} Qs
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-white/40" />
-                        {quiz.timeMinutes}m
-                      </span>
-                      <span className="flex items-center gap-1 text-amber-300/90">
-                        <Award className="h-3.5 w-3.5" />
-                        +{quiz.xp} XP
-                      </span>
+                  {/* Gift Parcel Box */}
+                  <div
+                    className={`relative flex flex-1 flex-col justify-between overflow-hidden rounded-none border-2 p-5 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] transition-all duration-200 group-hover:border-[#f7dc84]/85 group-hover:shadow-[6px_6px_0_0_rgba(243,207,104,0.28),0_0_22px_rgba(243,207,104,0.16)] ${
+                      isCherryWrap
+                        ? "border-[#f3cf68]/50 bg-[#4c131d] group-hover:bg-[#5c1723]"
+                        : "border-[#f3cf68]/50 bg-[#0f291c] group-hover:bg-[#143525]"
+                    }`}
+                  >
+                    {/* Horizontal & Vertical Metallic Gold Gift Ribbon */}
+                    <div
+                      aria-hidden="true"
+                      className="bg-metallic-gold pointer-events-none absolute inset-x-0 top-0 h-2 border-b border-[#0b1911]/40"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="bg-metallic-gold pointer-events-none absolute bottom-0 right-6 top-2 w-2.5 opacity-80"
+                    />
+
+                    <div className="relative z-10 pr-5 pt-2">
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="font-pixel inline-flex items-center border border-[#f3cf68]/45 bg-[#07130d]/85 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#f7dc84]">
+                          {quiz.spineTitle}
+                        </span>
+                        <span
+                          className={`font-pixel rounded-none border px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold ${DIFFICULTY_STYLES[quiz.difficulty]}`}
+                        >
+                          {quiz.difficulty}
+                        </span>
+                      </div>
+
+                      <h2 className="font-pixel-display text-lg font-semibold text-[#f7f3e8] leading-snug">
+                        {quiz.title}
+                      </h2>
+                      <p className="mt-2 text-xs text-[#f7f3e8]/75 leading-relaxed line-clamp-2">
+                        {quiz.description}
+                      </p>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 text-white/70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white">
-                      <span>Open</span>
+                    <div className="relative z-10 mt-5 flex items-center justify-between border-t border-[#f3cf68]/25 pt-3.5 pr-4 font-pixel text-[11px] text-[#f7f3e8]/70">
+                      <div className="flex items-center gap-3">
+                        <span className="flex items-center gap-1">
+                          <BookOpen className="h-3.5 w-3.5 text-[#f3cf68]/70" />
+                          {quiz.questionCount} Qs
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3.5 w-3.5 text-[#f3cf68]/70" />
+                          {quiz.timeMinutes}m
+                        </span>
+                        <span className="flex items-center gap-1 text-[#f7dc84]">
+                          <Award className="h-3.5 w-3.5" />
+                          +{quiz.xp} XP
+                        </span>
+                      </div>
+
+                      <span className="inline-flex items-center gap-1 text-[#f7dc84] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white">
+                        <span>Unwrap</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {filteredQuizzes.map((quiz, idx) => {
+              const isCherryWrap = idx % 2 === 1;
+              return (
+                <div
+                  key={quiz.id}
+                  data-cursor="OPEN"
+                  data-snow-surface
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => handleOpenQuiz(quiz, e.currentTarget)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleOpenQuiz(quiz, e.currentTarget);
+                    }
+                  }}
+                  className={`group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-none border-2 border-l-4 px-5 py-4 cursor-pointer shadow-[3px_3px_0_0_rgba(0,0,0,0.65)] transition-all duration-200 hover:border-[#f7dc84]/75 focus:outline-none ${
+                    isCherryWrap
+                      ? "border-[#f3cf68]/40 border-l-[#f3cf68] bg-[#4c131d] hover:bg-[#5c1723]"
+                      : "border-[#f3cf68]/40 border-l-[#f3cf68] bg-[#0f291c] hover:bg-[#143525]"
+                  }`}
+                >
+                  <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-[#f7dc84]/85 bg-metallic-gold font-pixel text-xs font-bold text-[#0b1911]">
+                      <Gift className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="font-pixel-display text-sm sm:text-base font-semibold text-[#f7f3e8] truncate">
+                          {quiz.title}
+                        </h2>
+                        <span className="font-pixel text-[10px] uppercase tracking-wider text-[#f3cf68]/75">
+                          · {quiz.category}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#f7f3e8]/65 line-clamp-1">
+                        {quiz.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0 font-pixel text-[11px] text-[#f7f3e8]/75">
+                    {bestScores[quiz.id] && (
+                      <span className="rounded-none border border-[#f3cf68]/50 bg-[#07130d] px-2.5 py-0.5 text-[10px] font-semibold text-[#f7dc84]">
+                        Best: {bestScores[quiz.id].correct}/{bestScores[quiz.id].total}
+                      </span>
+                    )}
+                    <span
+                      className={`rounded-none border px-2.5 py-0.5 text-[10px] uppercase tracking-wider font-semibold ${DIFFICULTY_STYLES[quiz.difficulty]}`}
+                    >
+                      {quiz.difficulty}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <BookOpen className="h-3.5 w-3.5 text-[#f3cf68]/70" />
+                      {quiz.questionCount} Qs
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5 text-[#f3cf68]/70" />
+                      {quiz.timeMinutes}m
+                    </span>
+                    <span className="flex items-center gap-1 text-[#f7dc84]">
+                      <Award className="h-3.5 w-3.5" />
+                      +{quiz.xp} XP
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[#f7dc84] group-hover:text-white">
+                      <span>Unwrap</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </span>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {filteredQuizzes.map((quiz) => (
-              <div
-                key={quiz.id}
-                data-cursor="OPEN"
-                role="button"
-                tabIndex={0}
-                onClick={(e) => handleOpenQuiz(quiz, e.currentTarget)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleOpenQuiz(quiz, e.currentTarget);
-                  }
-                }}
-                className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#121215] px-5 py-4 cursor-pointer transition-all duration-200 hover:border-white/25 hover:bg-[#17171b] focus:outline-none"
-                style={{
-                  borderLeftWidth: "4px",
-                  borderLeftColor: quiz.bgHex,
-                }}
-              >
-                <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                  <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold"
-                    style={{
-                      backgroundColor: quiz.bgHex,
-                      color: quiz.textHex,
-                    }}
-                  >
-                    {quiz.number}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-sm sm:text-base font-semibold text-white truncate">
-                        {quiz.title}
-                      </h2>
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-white/45">
-                        · {quiz.category}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs text-white/55 line-clamp-1">
-                      {quiz.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0 font-mono text-[11px] text-white/60">
-                  {bestScores[quiz.id] && (
-                    <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-                      Best: {bestScores[quiz.id].correct}/{bestScores[quiz.id].total}
-                    </span>
-                  )}
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 text-[10px] uppercase tracking-wider font-semibold ${DIFFICULTY_STYLES[quiz.difficulty]}`}
-                  >
-                    {quiz.difficulty}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <BookOpen className="h-3.5 w-3.5 text-white/40" />
-                    {quiz.questionCount} Qs
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5 text-white/40" />
-                    {quiz.timeMinutes}m
-                  </span>
-                  <span className="flex items-center gap-1 text-amber-300/90">
-                    <Award className="h-3.5 w-3.5" />
-                    +{quiz.xp} XP
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-white/75 group-hover:text-white">
-                    <span>Open</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

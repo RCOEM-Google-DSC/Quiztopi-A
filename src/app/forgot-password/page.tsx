@@ -37,7 +37,7 @@ export default function ForgotPasswordPage() {
         </p>
 
         {status === "sent" ? (
-          <div className="mt-6 rounded-lg border border-white/15 bg-white/5 p-4 text-sm text-white/80">
+          <div className="mt-6 rounded-none border border-white/15 bg-white/5 p-4 text-sm text-white/80">
             {message}
           </div>
         ) : (
@@ -48,12 +48,12 @@ export default function ForgotPasswordPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-sm outline-none focus:border-white/40"
+              className="w-full rounded-none border border-white/15 bg-white/5 px-4 py-3 text-sm outline-none focus:border-white/40"
             />
             <button
               type="submit"
               disabled={status === "sending"}
-              className="w-full rounded-lg bg-white py-3 text-sm font-semibold text-black disabled:opacity-50"
+              className="w-full rounded-none bg-white py-3 text-sm font-semibold text-black disabled:opacity-50"
             >
               {status === "sending" ? "Sending..." : "Send reset link"}
             </button>
