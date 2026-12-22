@@ -109,9 +109,9 @@ export function RollingWord() {
       >
         <span
           ref={currentRef}
-          className="inline-block whitespace-nowrap font-bold tracking-tight text-[#4FB3D4] will-change-transform"
+          className="inline-block whitespace-nowrap font-bold tracking-tight text-[#f3cf68] will-change-transform"
           style={{
-            textShadow: "0 0 20px rgba(79,179,212,0.4)",
+            textShadow: "0 0 18px rgba(243, 207, 104, 0.35)",
           }}
         >
           {currentWord}
@@ -120,16 +120,16 @@ export function RollingWord() {
         <span
           ref={nextRef}
           aria-hidden="true"
-          className="absolute left-0 top-0 inline-block whitespace-nowrap font-bold tracking-tight text-[#4FB3D4] will-change-transform pointer-events-none"
+          className="absolute left-0 top-0 inline-block whitespace-nowrap font-bold tracking-tight text-[#f3cf68] will-change-transform pointer-events-none"
           style={{
-            textShadow: "0 0 20px rgba(79,179,212,0.4)",
+            textShadow: "0 0 18px rgba(243, 207, 104, 0.35)",
           }}
         >
           {nextWord}
         </span>
       </span>
 
-      <span className="inline-block w-[2px] h-[0.7em] bg-[#4FB3D4] ml-1.5 animate-[pulse_1s_infinite] align-baseline shadow-[0_0_8px_#4FB3D4]" />
+      <span className="inline-block w-[10px] h-[0.72em] bg-[#f3cf68] ml-2 animate-[pulse_1s_infinite] align-baseline shadow-[0_0_10px_rgba(243,207,104,0.5)]" />
       <span className="inline-block">)</span>
     </span>
   );

@@ -35,7 +35,7 @@ export function Headline() {
   }, []);
 
   return (
-    <div className="hero-headline flex flex-col md:flex-row w-full items-start justify-between gap-6 text-white pointer-events-none">
+    <div className="hero-headline font-pixel-display flex flex-col md:flex-row w-full items-start justify-between gap-6 text-white pointer-events-none">
       <div
         ref={line1Ref}
         className="hero-headline-line text-left font-semibold tracking-tighter leading-[0.88] text-[clamp(3.5rem,9.5vw,8.5rem)] drop-shadow-md"

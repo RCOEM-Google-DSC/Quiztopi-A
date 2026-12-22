@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { CursorSpotlight } from "@/components/hero/CursorSpotlight";
 import { FloatingHeader } from "@/components/FloatingHeader";
 import { InteractiveBookshelf } from "@/components/InteractiveBookshelf";
+import { PixelSnow } from "@/components/hero/PixelSnow";
 import type { Quiz } from "@/lib/quizzes";
 
 const BookOpenModal = dynamic(
@@ -67,9 +68,10 @@ export default function QuizzesPage() {
   return (
     <main
       suppressHydrationWarning
-      className="relative min-h-screen w-full overflow-x-hidden bg-[#0a0a0a] text-white select-none transition-colors duration-500"
+      className="relative min-h-screen w-full overflow-x-hidden bg-[#07130d] text-[#f7f3e8] select-none transition-colors duration-500"
     >
       <CursorSpotlight />
+      <PixelSnow />
       <FloatingHeader />
 
       <div id="shelf-section">
