@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { FloatingHeader } from "@/components/FloatingHeader";
 import { CursorSpotlight } from "@/components/hero/CursorSpotlight";
+import { ProfilePixelSnow } from "@/components/profile/ProfilePixelSnow";
 
 interface ProfileUser {
   id: string;
@@ -186,18 +187,19 @@ export function ProfileView() {
   }, [attempts, searchQuery]);
 
   return (
-    <main className="relative min-h-screen w-full overflow-x-hidden bg-[#0b0a09] text-white">
+    <main className="relative w-full overflow-x-hidden bg-transparent text-[#f7f3e8]">
       <CursorSpotlight />
+      <ProfilePixelSnow key={user ? "loaded" : "loading"} />
       <FloatingHeader />
 
-      <div className="mx-auto max-w-5xl px-6 pt-28 pb-24">
+      <div className="relative z-10 mx-auto max-w-5xl px-6 pt-28 pb-6">
         {errorMsg && (
-          <div className="mb-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 font-mono text-xs text-rose-200 flex items-center justify-between gap-4">
+          <div className="font-pixel mb-6 flex items-center justify-between gap-4 rounded-none border border-[#a32b3e]/75 bg-[#7c1d2b]/30 px-4 py-3 text-xs text-[#ffd5da] shadow-[3px_3px_0_0_rgba(0,0,0,0.65)]">
             <span>{errorMsg}</span>
             <button
               type="button"
               onClick={() => setErrorMsg(null)}
-              className="text-rose-200/70 hover:text-rose-100"
+              className="text-[#ffd5da]/75 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -205,12 +207,12 @@ export function ProfileView() {
         )}
 
         {saveFeedback && (
-          <div className="mb-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 font-mono text-xs text-emerald-200 flex items-center justify-between gap-4">
+          <div className="font-pixel mb-6 flex items-center justify-between gap-4 rounded-none border border-[#f3cf68]/50 bg-[#123020] px-4 py-3 text-xs text-[#f7dc84] shadow-[3px_3px_0_0_rgba(0,0,0,0.65)]">
             <span>{saveFeedback}</span>
             <button
               type="button"
               onClick={() => setSaveFeedback(null)}
-              className="text-emerald-200/70 hover:text-emerald-100"
+              className="text-[#f7dc84]/75 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -218,17 +220,23 @@ export function ProfileView() {
         )}
 
         {loading ? (
-          <div className="flex items-center justify-center gap-3 rounded-3xl border border-white/10 bg-[#121215] py-20 text-white/60">
-            <Loader2 className="h-5 w-5 animate-spin text-[#4FB3D4]" />
-            <span className="font-mono text-xs">Loading player profile...</span>
+          <div className="flex items-center justify-center gap-3 rounded-none border border-[#f3cf68]/40 bg-[#112a1d] py-20 text-[#f7f3e8]/75 shadow-[4px_4px_0_0_#7c1d2b]">
+            <Loader2 className="h-5 w-5 animate-spin text-[#f3cf68]" />
+            <span className="font-pixel text-xs uppercase tracking-[0.12em]">Loading player profile...</span>
           </div>
         ) : user ? (
           <>
+            <p className="font-pixel mb-3 text-[11px] uppercase tracking-[0.18em] text-[#f3cf68]">
+              01 / Player Profile
+            </p>
             {/* Profile Hero Card */}
-            <section className="rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-[#121215] p-6 sm:p-8">
+            <section
+              data-snow-surface
+              className="rounded-none border border-[#f3cf68]/45 bg-[#112a1d] p-6 sm:p-8 shadow-[4px_4px_0_0_#7c1d2b,0_0_24px_rgba(243,207,104,0.14)]"
+            >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="flex items-start sm:items-center gap-5">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[#4FB3D4]/40 bg-[#4FB3D4]/15 font-mono text-xl font-bold text-[#4FB3D4]">
+                  <div className="font-pixel flex h-16 w-16 shrink-0 items-center justify-center rounded-none border border-[#f7dc84]/85 bg-metallic-gold text-xl font-bold text-[#0b1911] shadow-[3px_3px_0_0_#7c1d2b,0_0_16px_rgba(243,207,104,0.25)]">
                     {getInitials(user.display_name)}
                   </div>
 
@@ -244,13 +252,13 @@ export function ProfileView() {
                           onChange={(e) => setNameInput(e.target.value)}
                           maxLength={40}
                           autoFocus
-                          className="rounded-full border border-[#4FB3D4]/50 bg-[#0b0a09] px-4 py-1.5 text-sm text-white focus:outline-none"
+                          className="font-pixel rounded-none border border-[#f3cf68]/60 bg-[#07130d] px-4 py-1.5 text-sm text-[#f7f3e8] placeholder:text-[#f7f3e8]/40 focus:border-[#f7dc84] focus:outline-none"
                           placeholder="Enter display name"
                         />
                         <button
                           type="submit"
                           disabled={savingName}
-                          className="inline-flex items-center gap-1 rounded-full bg-[#4FB3D4] px-3.5 py-1.5 font-mono text-xs font-semibold text-black hover:bg-[#67c4e2] disabled:opacity-50"
+                          className="font-pixel inline-flex items-center gap-1 rounded-none border border-[#f7dc84]/85 bg-metallic-gold px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#0b1911] shadow-[2px_2px_0_0_#7c1d2b] transition hover:brightness-105 disabled:opacity-50"
                         >
                           {savingName ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -265,14 +273,14 @@ export function ProfileView() {
                             setEditingName(false);
                             setNameInput(user.display_name);
                           }}
-                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 font-mono text-xs text-white/70 hover:text-white"
+                          className="font-pixel inline-flex items-center gap-1 rounded-none border border-[#f3cf68]/30 bg-[#0b1c13] px-3 py-1.5 text-xs uppercase tracking-[0.08em] text-[#f7f3e8]/75 hover:border-[#f3cf68]/65 hover:text-[#f7f3e8]"
                         >
                           Cancel
                         </button>
                       </form>
                     ) : (
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+                        <h1 className="font-pixel-display text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[#f7f3e8]">
                           {user.display_name}
                         </h1>
                         <button
@@ -281,7 +289,7 @@ export function ProfileView() {
                             setSaveFeedback(null);
                             setEditingName(true);
                           }}
-                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-white/70 hover:border-white/30 hover:text-white transition-colors"
+                          className="font-pixel inline-flex items-center gap-1 rounded-none border border-[#f3cf68]/40 bg-[#0b1c13] px-2.5 py-1 text-[11px] uppercase tracking-[0.08em] text-[#f7dc84] hover:border-[#f7dc84]/80 hover:bg-[#163625] transition-colors"
                           title="Edit display name"
                         >
                           <Edit3 className="h-3 w-3" />
@@ -290,34 +298,34 @@ export function ProfileView() {
                       </div>
                     )}
 
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2.5 font-mono text-xs text-white/55">
+                    <div className="font-pixel mt-2.5 flex flex-wrap items-center gap-2.5 text-xs text-[#c7cfc2]">
                       {user.game_id && (
-                        <span className="rounded-full border border-white/15 bg-white/5 px-3 py-0.5 text-white/80">
+                        <span className="rounded-none border border-[#f3cf68]/35 bg-[#0b1c13] px-3 py-0.5 text-[#f7dc84]">
                           {user.game_id}
                         </span>
                       )}
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-3 py-0.5 uppercase text-[10px] font-semibold ${
+                        className={`inline-flex items-center gap-1 rounded-none border px-3 py-0.5 uppercase text-[10px] font-semibold tracking-[0.08em] ${
                           user.role === "admin"
-                            ? "border-orange-400/35 bg-orange-400/15 text-orange-200"
-                            : "border-[#4FB3D4]/35 bg-[#4FB3D4]/15 text-[#4FB3D4]"
+                            ? "border-[#f7dc84]/75 bg-[#7c1d2b] text-[#f7dc84]"
+                            : "border-[#f3cf68]/45 bg-[#123020] text-[#f7f3e8]"
                         }`}
                       >
                         {user.role === "admin" ? (
                           <ShieldCheck className="h-3 w-3" />
                         ) : (
-                          <UserIcon className="h-3 w-3" />
+                          <UserIcon className="h-3 w-3 text-[#f3cf68]" />
                         )}
                         {user.role}
                       </span>
                       {user.email && (
                         <span className="inline-flex items-center gap-1.5">
-                          <Mail className="h-3.5 w-3.5 text-white/40" />
+                          <Mail className="h-3.5 w-3.5 text-[#f3cf68]/75" />
                           {user.email}
                         </span>
                       )}
                       <span className="inline-flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5 text-white/40" />
+                        <Calendar className="h-3.5 w-3.5 text-[#f3cf68]/75" />
                         Joined{" "}
                         {user.created_at
                           ? new Date(user.created_at).toLocaleDateString(undefined, {
@@ -335,7 +343,7 @@ export function ProfileView() {
                   {user.role === "admin" && (
                     <Link
                       href="/admin"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-orange-400/30 bg-orange-400/10 px-4 py-2 font-mono text-xs text-orange-200 hover:bg-orange-400/20 transition-colors"
+                      className="font-pixel inline-flex items-center gap-1.5 rounded-none border border-[#f7dc84]/85 bg-metallic-gold px-4 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#0b1911] shadow-[3px_3px_0_0_#7c1d2b,0_0_16px_rgba(243,207,104,0.22)] transition hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
                     >
                       <ShieldCheck className="h-3.5 w-3.5" />
                       <span>Admin Studio</span>
@@ -345,7 +353,7 @@ export function ProfileView() {
                     type="button"
                     disabled={signingOut}
                     onClick={handleSignOut}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-4 py-2 font-mono text-xs text-rose-200 hover:bg-rose-500/20 transition-colors disabled:opacity-50"
+                    className="font-pixel inline-flex items-center gap-1.5 rounded-none border border-[#a32b3e]/75 bg-[#7c1d2b]/90 px-4 py-2 text-xs font-medium uppercase tracking-[0.08em] text-[#f7f3e8] shadow-[3px_3px_0_0_rgba(0,0,0,0.65)] transition hover:border-[#f3cf68]/70 hover:bg-[#8e2233] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     <span>{signingOut ? "Signing out..." : "Sign out"}</span>
@@ -356,75 +364,78 @@ export function ProfileView() {
 
             {/* Stats Grid */}
             {user.role === "admin" ? (
-              <section className="mt-6 space-y-4">
+              <section className="mt-8 space-y-4">
+                <p className="font-pixel text-[11px] uppercase tracking-[0.18em] text-[#f3cf68]">
+                  02 / Admin Telemetry
+                </p>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="rounded-2xl border border-white/10 bg-[#121215] p-5">
-                    <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-white/45">
-                      <Users className="h-3.5 w-3.5 text-[#4FB3D4]" />
+                  <div className="rounded-none border border-[#f3cf68]/35 bg-[#112a1d] p-5 shadow-[3px_3px_0_0_rgba(0,0,0,0.65)]">
+                    <span className="font-pixel flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-[#c7cfc2]">
+                      <Users className="h-3.5 w-3.5 text-[#f3cf68]" />
                       Total Users
                     </span>
-                    <p className="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-white">
+                    <p className="font-pixel mt-2 text-2xl sm:text-3xl font-semibold text-[#f7f3e8]">
                       {adminStats?.totalUsers ?? 0}
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-white/10 bg-[#121215] p-5">
-                    <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-white/45">
-                      <BookOpen className="h-3.5 w-3.5 text-purple-400" />
+                  <div className="rounded-none border border-[#f3cf68]/35 bg-[#112a1d] p-5 shadow-[3px_3px_0_0_rgba(0,0,0,0.65)]">
+                    <span className="font-pixel flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-[#c7cfc2]">
+                      <BookOpen className="h-3.5 w-3.5 text-[#f7dc84]" />
                       Total Quizzes
                     </span>
-                    <p className="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-purple-300">
+                    <p className="font-pixel mt-2 text-2xl sm:text-3xl font-semibold text-[#f7dc84]">
                       {adminStats?.totalQuizzes ?? 0}
-                      <span className="ml-2 text-xs font-normal text-white/45">
+                      <span className="ml-2 text-xs font-normal text-[#c7cfc2]">
                         ({adminStats?.publishedQuizzes ?? 0} live)
                       </span>
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-white/10 bg-[#121215] p-5">
-                    <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-white/45">
-                      <History className="h-3.5 w-3.5 text-emerald-400" />
+                  <div className="rounded-none border border-[#f3cf68]/35 bg-[#112a1d] p-5 shadow-[3px_3px_0_0_rgba(0,0,0,0.65)]">
+                    <span className="font-pixel flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-[#c7cfc2]">
+                      <History className="h-3.5 w-3.5 text-emerald-300" />
                       Submissions
                     </span>
-                    <p className="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-emerald-300">
+                    <p className="font-pixel mt-2 text-2xl sm:text-3xl font-semibold text-emerald-300">
                       {adminStats?.totalAttempts ?? 0}
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-orange-400/20 bg-[#121215] p-5">
-                    <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-white/45">
-                      <ShieldCheck className="h-3.5 w-3.5 text-orange-300" />
+                  <div className="rounded-none border border-[#f3cf68]/50 bg-[#123020] p-5 shadow-[3px_3px_0_0_#7c1d2b]">
+                    <span className="font-pixel flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-[#c7cfc2]">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#f7dc84]" />
                       Workspace Role
                     </span>
-                    <p className="mt-2 font-mono text-lg sm:text-xl font-semibold text-orange-200">
+                    <p className="font-pixel-display mt-2 text-lg sm:text-xl font-semibold text-[#f7dc84]">
                       Administrator
                     </p>
-                    <p className="mt-0.5 font-mono text-[11px] text-white/45">
+                    <p className="font-pixel mt-0.5 text-[11px] text-[#c7cfc2]">
                       Quizzes, roles &amp; exports
                     </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-400/20 bg-orange-400/[0.05] px-5 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-none border border-[#f3cf68]/40 bg-[#0b1c13] px-5 py-4 shadow-[4px_4px_0_0_#7c1d2b]">
                   <div>
-                    <p className="text-sm font-medium text-white">
+                    <p className="font-pixel-display text-base font-semibold text-[#f7f3e8]">
                       Admin Workspace Controls
                     </p>
-                    <p className="font-mono text-xs text-white/55">
+                    <p className="font-pixel mt-0.5 text-xs text-[#c7cfc2]">
                       Manage quizzes, inspect attendee submissions, export CSV reports, or update user roles.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <Link
                       href="/admin"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-orange-400/35 bg-orange-400/15 px-4 py-2 font-mono text-xs font-semibold text-orange-200 hover:bg-orange-400/25 transition-colors"
+                      className="font-pixel inline-flex items-center gap-1.5 rounded-none border border-[#a32b3e]/75 bg-[#7c1d2b]/90 px-4 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#f7f3e8] shadow-[3px_3px_0_0_rgba(0,0,0,0.65)] transition hover:border-[#f3cf68]/70 hover:bg-[#8e2233]"
                     >
                       <ShieldCheck className="h-3.5 w-3.5" />
                       <span>Open Dashboard</span>
                     </Link>
                     <Link
                       href="/admin/create"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 font-mono text-xs font-semibold text-black hover:bg-neutral-200 transition-colors"
+                      className="font-pixel inline-flex items-center gap-1.5 rounded-none border border-[#f7dc84]/85 bg-metallic-gold px-4 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#0b1911] shadow-[3px_3px_0_0_#7c1d2b] transition hover:brightness-105"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Create Quiz</span>
@@ -433,48 +444,53 @@ export function ProfileView() {
                 </div>
               </section>
             ) : (
-              <section className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="rounded-2xl border border-white/10 bg-[#121215] p-5">
-                  <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-white/45">
-                    <Trophy className="h-3.5 w-3.5 text-amber-300" />
-                    Global Rank
-                  </span>
-                  <p className="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-white">
-                    {stats?.rank ? `#${stats.rank}` : "—"}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-[#121215] p-5">
-                  <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-white/45">
-                    <Award className="h-3.5 w-3.5 text-purple-400" />
-                    Best Total XP
-                  </span>
-                  <p className="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-purple-300">
-                    +{stats?.totalXp ?? 0}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-[#121215] p-5">
-                  <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-white/45">
-                    <Target className="h-3.5 w-3.5 text-emerald-400" />
-                    Accuracy
-                  </span>
-                  <p className="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-emerald-300">
-                    {stats?.accuracy ?? 0}%
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-[#121215] p-5">
-                  <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-white/45">
-                    <BookOpen className="h-3.5 w-3.5 text-[#4FB3D4]" />
-                    Quizzes Played
-                  </span>
-                  <p className="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-white">
-                    {stats?.quizzesCompleted ?? 0}
-                    <span className="ml-2 text-xs font-normal text-white/45">
-                      ({stats?.totalAttempts ?? 0} runs)
+              <section className="mt-8">
+                <p className="font-pixel mb-3 text-[11px] uppercase tracking-[0.18em] text-[#f3cf68]">
+                  02 / Player Stats
+                </p>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="rounded-none border border-[#f3cf68]/35 bg-[#112a1d] p-5 shadow-[3px_3px_0_0_rgba(0,0,0,0.65)]">
+                    <span className="font-pixel flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-[#c7cfc2]">
+                      <Trophy className="h-3.5 w-3.5 text-[#f7dc84]" />
+                      Global Rank
                     </span>
-                  </p>
+                    <p className="font-pixel mt-2 text-2xl sm:text-3xl font-semibold text-[#f7f3e8]">
+                      {stats?.rank ? `#${stats.rank}` : "—"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-none border border-[#f3cf68]/35 bg-[#112a1d] p-5 shadow-[3px_3px_0_0_rgba(0,0,0,0.65)]">
+                    <span className="font-pixel flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-[#c7cfc2]">
+                      <Award className="h-3.5 w-3.5 text-[#f3cf68]" />
+                      Best Total XP
+                    </span>
+                    <p className="font-pixel mt-2 text-2xl sm:text-3xl font-semibold text-[#f7dc84]">
+                      +{stats?.totalXp ?? 0}
+                    </p>
+                  </div>
+
+                  <div className="rounded-none border border-[#f3cf68]/35 bg-[#112a1d] p-5 shadow-[3px_3px_0_0_rgba(0,0,0,0.65)]">
+                    <span className="font-pixel flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-[#c7cfc2]">
+                      <Target className="h-3.5 w-3.5 text-emerald-300" />
+                      Accuracy
+                    </span>
+                    <p className="font-pixel mt-2 text-2xl sm:text-3xl font-semibold text-emerald-300">
+                      {stats?.accuracy ?? 0}%
+                    </p>
+                  </div>
+
+                  <div className="rounded-none border border-[#f3cf68]/35 bg-[#112a1d] p-5 shadow-[3px_3px_0_0_rgba(0,0,0,0.65)]">
+                    <span className="font-pixel flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-[#c7cfc2]">
+                      <BookOpen className="h-3.5 w-3.5 text-[#f3cf68]" />
+                      Quizzes Played
+                    </span>
+                    <p className="font-pixel mt-2 text-2xl sm:text-3xl font-semibold text-[#f7f3e8]">
+                      {stats?.quizzesCompleted ?? 0}
+                      <span className="ml-2 text-xs font-normal text-[#c7cfc2]">
+                        ({stats?.totalAttempts ?? 0} runs)
+                      </span>
+                    </p>
+                  </div>
                 </div>
               </section>
             )}
@@ -484,70 +500,73 @@ export function ProfileView() {
             <section className="mt-10">
               <div className="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-semibold text-white flex items-center gap-2">
-                    <History className="h-5 w-5 text-[#4FB3D4]" />
+                  <p className="font-pixel mb-2 text-[11px] uppercase tracking-[0.18em] text-[#f3cf68]">
+                    03 / Archive
+                  </p>
+                  <h2 className="font-pixel-display text-2xl font-semibold tracking-[-0.02em] text-[#f7f3e8] flex items-center gap-2.5">
+                    <History className="h-5 w-5 text-[#f3cf68]" />
                     <span>
                       {user.role === "admin" ? "Personal Test Attempts" : "Attempt History"}
                     </span>
                   </h2>
-                  <p className="mt-0.5 font-mono text-xs text-white/45">
+                  <p className="font-pixel mt-1 text-xs text-[#c7cfc2]">
                     {filteredAttempts.length} of {attempts.length} recorded attempts
                   </p>
                 </div>
 
                 {attempts.length > 0 && (
                   <div className="relative w-full sm:w-64">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#f3cf68]/70" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Filter by quiz or category..."
-                      className="w-full rounded-full border border-white/15 bg-[#121215] pl-8 pr-4 py-1.5 text-xs text-white placeholder:text-white/35 focus:border-[#4FB3D4]/60 focus:outline-none"
+                      className="font-pixel w-full rounded-none border border-[#f3cf68]/35 bg-[#112a1d] pl-8 pr-4 py-2 text-xs text-[#f7f3e8] placeholder:text-[#f7f3e8]/40 focus:border-[#f7dc84] focus:outline-none"
                     />
                   </div>
                 )}
               </div>
 
               {attempts.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-white/15 bg-[#121215] py-14 px-6 text-center">
-                  <p className="text-sm text-white/70">
+                <div className="rounded-none border border-dashed border-[#f3cf68]/40 bg-[#112a1d] py-14 px-6 text-center shadow-[4px_4px_0_0_rgba(0,0,0,0.65)]">
+                  <p className="font-pixel-display text-base font-medium text-[#f7f3e8]">
                     You haven&apos;t completed any quizzes yet.
                   </p>
-                  <p className="mt-1 font-mono text-xs text-white/45">
+                  <p className="font-pixel mt-1.5 text-xs text-[#c7cfc2]">
                     Pick a cartridge from the shelf to earn XP and appear on the leaderboard.
                   </p>
                   <Link
                     href="/quizzes"
-                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-semibold text-black hover:bg-neutral-200 transition-colors"
+                    className="font-pixel mt-5 inline-flex items-center gap-2 rounded-none border border-[#f7dc84]/85 bg-metallic-gold px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#0b1911] shadow-[3px_3px_0_0_#7c1d2b] transition hover:brightness-105"
                   >
                     <BookOpen className="h-3.5 w-3.5" />
                     <span>Browse Quizzes</span>
                   </Link>
                 </div>
               ) : filteredAttempts.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-white/15 bg-[#121215] py-10 px-6 text-center">
-                  <p className="font-mono text-xs text-white/55">
+                <div className="rounded-none border border-dashed border-[#f3cf68]/35 bg-[#112a1d] py-10 px-6 text-center">
+                  <p className="font-pixel text-xs text-[#c7cfc2]">
                     No attempts match your search filter.
                   </p>
                 </div>
               ) : (
-                <div className="rounded-2xl border border-white/10 bg-[#121215] divide-y divide-white/10 overflow-hidden">
+                <div className="rounded-none border border-[#f3cf68]/40 bg-[#112a1d] divide-y divide-[#f3cf68]/20 shadow-[4px_4px_0_0_rgba(0,0,0,0.65)] overflow-hidden">
                   {filteredAttempts.map((attempt) => (
                     <div
                       key={attempt.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-4 hover:bg-white/[0.02] transition-colors"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-4 hover:bg-[#163625]/70 transition-colors"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-sm font-medium text-white truncate">
+                          <h3 className="font-pixel-display text-base font-semibold text-[#f7f3e8] truncate">
                             {attempt.quizTitle}
                           </h3>
-                          <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] uppercase text-white/60">
+                          <span className="font-pixel rounded-none border border-[#f3cf68]/50 bg-[#7c1d2b]/90 px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#f7dc84]">
                             {attempt.category}
                           </span>
                         </div>
-                        <p className="mt-1 font-mono text-[11px] text-white/45">
+                        <p className="font-pixel mt-1 text-[11px] text-[#c7cfc2]/80">
                           {new Date(attempt.completedAt).toLocaleString(undefined, {
                             month: "short",
                             day: "numeric",
@@ -558,31 +577,31 @@ export function ProfileView() {
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3 font-mono text-xs shrink-0">
-                        <span className="text-white/80">
+                      <div className="font-pixel flex flex-wrap items-center gap-3 text-xs shrink-0">
+                        <span className="text-[#f7f3e8]">
                           {attempt.correctCount}/{attempt.totalQuestions}
                         </span>
                         <span
-                          className={`rounded-full border px-2.5 py-0.5 text-[11px] ${
+                          className={`rounded-none border px-2.5 py-0.5 text-[11px] ${
                             attempt.accuracy >= 80
-                              ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                              ? "border-emerald-400/45 bg-emerald-500/15 text-emerald-300"
                               : attempt.accuracy >= 50
-                              ? "border-amber-500/30 bg-amber-500/15 text-amber-300"
-                              : "border-rose-500/30 bg-rose-500/15 text-rose-300"
+                              ? "border-[#f3cf68]/55 bg-[#f3cf68]/15 text-[#f7dc84]"
+                              : "border-[#a32b3e]/70 bg-[#7c1d2b]/45 text-[#ffd5da]"
                           }`}
                         >
                           {attempt.accuracy}%
                         </span>
-                        <span className="text-purple-300 font-semibold">
+                        <span className="text-[#f7dc84] font-semibold">
                           +{attempt.xp} XP
                         </span>
-                        <span className="inline-flex items-center gap-1 text-white/50">
-                          <Clock className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1 text-[#c7cfc2]">
+                          <Clock className="h-3 w-3 text-[#f3cf68]/75" />
                           {formatDuration(attempt.timeTakenSeconds)}
                         </span>
                         <Link
                           href={`/quizzes/${encodeURIComponent(attempt.quizId)}`}
-                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] text-white/75 hover:border-white/30 hover:text-white transition-colors"
+                          className="inline-flex items-center gap-1 rounded-none border border-[#f3cf68]/40 bg-[#0b1c13] px-3 py-1 text-[11px] uppercase tracking-[0.08em] text-[#f7dc84] hover:border-[#f7dc84] hover:bg-[#163625] transition-colors"
                         >
                           <RotateCcw className="h-3 w-3" />
                           <span>Retake</span>
