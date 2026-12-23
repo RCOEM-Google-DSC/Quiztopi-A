@@ -21,7 +21,6 @@ export function FloatingHeader() {
 
   const isQuizzes = pathname === "/quizzes" || pathname.startsWith("/quizzes/");
   const isLeaderboard = pathname === "/leaderboard";
-  const isDashboard = pathname === "/dashboard";
   const isProfile = pathname === "/profile" || pathname.startsWith("/profile/");
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
   const isAdmin = user?.role === "admin";
@@ -120,22 +119,6 @@ export function FloatingHeader() {
       </Link>
 
       <nav className="font-pixel flex items-center gap-3.5 sm:gap-7 text-xs uppercase tracking-[0.08em] text-[#f7f3e8]/90">
-        {user && (
-          <Link
-            href="/dashboard"
-            data-cursor="DASH"
-            className={`relative transition-colors hover:text-white group ${
-              isDashboard ? "text-white" : "text-white/65"
-            }`}
-          >
-            Dashboard
-            <span
-              className={`absolute -bottom-1 left-0 h-[2px] w-full origin-left bg-[#f3cf68] transition-transform duration-300 group-hover:scale-x-100 ${
-                isDashboard ? "scale-x-100" : "scale-x-0"
-              }`}
-            />
-          </Link>
-        )}
         <Link
           href="/quizzes"
           data-cursor="SHELF"

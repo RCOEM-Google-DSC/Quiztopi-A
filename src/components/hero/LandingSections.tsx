@@ -69,7 +69,6 @@ export function LandingSections() {
           <nav aria-label="Footer navigation" className="font-pixel flex flex-wrap gap-x-6 gap-y-3 text-xs uppercase tracking-[0.08em] text-[#f7f3e8]/70">
             <Link className="transition hover:text-[#f7dc84]" href="/quizzes">Quizzes</Link>
             <Link className="transition hover:text-[#f7dc84]" href="/leaderboard">Leaderboard</Link>
-            <Link className="transition hover:text-[#f7dc84]" href="/dashboard">Dashboard</Link>
             <Link className="transition hover:text-[#f7dc84]" href="/login">Sign in</Link>
             <Link className="transition hover:text-[#f7dc84]" href="/signup">Create account</Link>
           </nav>

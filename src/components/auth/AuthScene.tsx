@@ -17,7 +17,7 @@ interface AuthSceneProps {
 
 export function AuthScene({
   initialFace,
-  nextDestination = "/dashboard",
+  nextDestination = "/quizzes",
   isDemoConfigured = true,
 }: AuthSceneProps) {
   const router = useRouter();
@@ -61,7 +61,7 @@ export function AuthScene({
   const handleSuccess = useCallback(
     (dest: string) => {
       setIsSuccess(true);
-      const safeTarget = sanitizeRedirectUrl(dest, "/dashboard");
+      const safeTarget = sanitizeRedirectUrl(dest, "/quizzes");
       setTimeout(() => {
         router.replace(safeTarget);
         router.refresh();

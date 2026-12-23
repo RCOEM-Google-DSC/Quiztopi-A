@@ -113,12 +113,12 @@ function ResultContent() {
                 </ElasticButton>
               </Link>
               <Link
-                href="/dashboard"
-                data-cursor="DASH"
+                href="/profile"
+                data-cursor="PROFILE"
                 className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-medium text-white/85 transition-colors hover:border-[#4FB3D4]/50 hover:bg-[#4FB3D4]/10 hover:text-white"
               >
                 <LayoutDashboard className="h-4 w-4 text-[#4FB3D4]" />
-                <span>Back to dashboard</span>
+                <span>View profile</span>
               </Link>
             </div>
           </div>

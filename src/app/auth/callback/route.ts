@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   const origin = getPublicOrigin(request);
   const code = searchParams.get("code");
   // sanitizeRedirect blocks open redirects (?next=https://evil.com)
-  const next = sanitizeRedirect(searchParams.get("next"), "/dashboard");
+  const next = sanitizeRedirect(searchParams.get("next"), "/quizzes");
 
   if (code) {
     try {
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
       const redirectUrl =
         destination.origin === callbackOrigin
           ? destination
-          : new URL("/dashboard", callbackOrigin);
+          : new URL("/quizzes", callbackOrigin);
       const response = NextResponse.redirect(redirectUrl);
 
       // IMPORTANT: copy the session cookies onto the redirect response

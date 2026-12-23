@@ -300,9 +300,9 @@ export async function demoSignInAction(): Promise<AuthActionResult> {
 }
 
 export async function googleSignInAction(
-  nextDestination = "/dashboard"
+  nextDestination = "/quizzes"
 ): Promise<OAuthActionResult> {
-  const safeNext = sanitizeRedirect(nextDestination, "/dashboard");
+  const safeNext = sanitizeRedirect(nextDestination, "/quizzes");
   if (!isSupabaseConfigured()) {
     await setSessionCookie({
       id: "00000000-0000-0000-0000-000000000005",
