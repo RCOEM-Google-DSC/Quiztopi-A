@@ -17,7 +17,7 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
     return null;
   });
   if (user) {
-    redirect("/dashboard");
+    redirect("/quizzes");
   }
 
   const resolvedParams = await searchParams;
@@ -28,7 +28,7 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
       ? resolvedParams.redirect
       : undefined;
 
-  const nextDestination = sanitizeRedirect(rawNext, "/dashboard");
+  const nextDestination = sanitizeRedirect(rawNext, "/quizzes");
   const isDemoConfigured = await isDemoConfiguredAction();
 
   return (

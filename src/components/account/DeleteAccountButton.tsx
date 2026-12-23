@@ -38,20 +38,22 @@ export function DeleteAccountButton() {
   }
 
   return (
-    <section className="mt-10 rounded-xl border border-red-500/30 bg-red-500/5 p-5">
-      <h2 className="text-sm font-semibold text-red-400">Danger zone</h2>
-      <p className="mt-1 text-xs text-white/60">
+    <section className="mt-8 rounded-none border border-[#a32b3e]/65 bg-[#7c1d2b]/15 p-5 shadow-[4px_4px_0_0_rgba(0,0,0,0.65)]">
+      <p className="font-pixel text-[11px] uppercase tracking-[0.16em] text-[#f7b2ba]">
+        Danger zone
+      </p>
+      <p className="mt-1.5 text-xs text-[#f7f3e8]/70">
         Permanently deletes your account, attempts, and scores. This cannot be undone.
       </p>
       <button
         type="button"
         onClick={handleDelete}
         disabled={busy}
-        className="mt-4 rounded-lg border border-red-500/50 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-red-400 hover:bg-red-500/10 disabled:opacity-50"
+        className="font-pixel mt-4 rounded-none border border-[#a32b3e]/80 bg-[#7c1d2b]/90 px-4 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#f7f3e8] shadow-[3px_3px_0_0_rgba(0,0,0,0.65)] transition hover:border-[#f3cf68]/70 hover:bg-[#8e2233] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
       >
         {busy ? "Deleting..." : "Delete my account"}
       </button>
-      {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+      {error && <p className="font-pixel mt-2 text-xs text-[#ffd5da]">{error}</p>}
     </section>
   );
 }
