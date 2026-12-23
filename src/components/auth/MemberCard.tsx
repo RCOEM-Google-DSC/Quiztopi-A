@@ -63,9 +63,9 @@ export function MemberCard({
   const handleAnimationComplete = () => {
     setIsFlipping(false);
     if (isSignUp) {
-      nameInputRef.current?.focus();
+      nameInputRef.current?.focus({ preventScroll: true });
     } else {
-      emailInputRef.current?.focus();
+      emailInputRef.current?.focus({ preventScroll: true });
     }
   };
 
@@ -179,7 +179,7 @@ export function MemberCard({
             }}
           >
             <div
-              className={`relative w-full min-h-[600px] rounded-[28px] bg-[#18181b] border border-white/20 p-6 sm:p-8 text-[#f2f0ea] flex flex-col justify-between transition-opacity duration-200 ${
+              className={`winter-member-card relative w-full min-h-[600px] p-6 sm:p-8 text-[#f7f3e8] flex flex-col justify-between transition-opacity duration-200 ${
                 reducedMotion && isSignUp ? "opacity-0 pointer-events-none" : "opacity-100"
               }`}
               style={{
@@ -199,7 +199,8 @@ export function MemberCard({
                 }}
               />
 
-              <div className="absolute inset-[10px] rounded-[18px] border border-white/10 pointer-events-none" />
+              <div className="winter-card-snow" aria-hidden="true" />
+              <div className="absolute inset-[10px] border border-[#f3cf68]/25 pointer-events-none" />
 
               <SignInFace
                 isActive={!isSignUp}
@@ -215,7 +216,7 @@ export function MemberCard({
             </div>
 
             <div
-              className={`absolute inset-0 w-full h-full rounded-[28px] bg-[#18181b] border border-white/20 p-6 sm:p-8 text-[#f2f0ea] flex flex-col justify-between transition-opacity duration-200 ${
+              className={`winter-member-card absolute inset-0 w-full h-full p-6 sm:p-8 text-[#f7f3e8] flex flex-col justify-between transition-opacity duration-200 ${
                 reducedMotion && !isSignUp ? "opacity-0 pointer-events-none" : "opacity-100"
               }`}
               style={{
@@ -235,7 +236,8 @@ export function MemberCard({
                 }}
               />
 
-              <div className="absolute inset-[10px] rounded-[18px] border border-white/10 pointer-events-none" />
+              <div className="winter-card-snow" aria-hidden="true" />
+              <div className="absolute inset-[10px] border border-[#f3cf68]/25 pointer-events-none" />
 
               <SignUpFace
                 isActive={isSignUp}

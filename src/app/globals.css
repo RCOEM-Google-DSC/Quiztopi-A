@@ -386,3 +386,116 @@ body.book-modal-open .library-room-stage * {
   animation-play-state: paused !important;
 }
 
+/* Winter lodge surfaces — shared by authentication and the member dashboard. */
+.winter-auth {
+  background: #06170e;
+}
+
+.winter-scene {
+  background-position: center;
+  background-size: cover;
+  image-rendering: pixelated;
+}
+
+.winter-auth-lantern .winter-scene {
+  background-image: linear-gradient(90deg, rgba(2, 15, 9, 0.9) 0%, rgba(4, 25, 14, 0.8) 52%, rgba(2, 15, 9, 0.92) 100%), url("/images/winter-lantern.png");
+  background-position: left center;
+}
+
+.winter-auth-camp .winter-scene {
+  background-image: linear-gradient(90deg, rgba(2, 15, 9, 0.9) 0%, rgba(4, 25, 14, 0.8) 50%, rgba(2, 15, 9, 0.92) 100%), url("/images/winter-camp.png");
+}
+
+.winter-member-card {
+  background: #103b29;
+  border: 1px solid rgba(243, 207, 104, 0.8);
+  border-top-color: transparent;
+  border-bottom: 5px solid #7c1d2b;
+  box-shadow: 12px 16px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(247, 220, 132, 0.18);
+  overflow: visible;
+}
+
+.winter-card-snow,
+.winter-snow-ridge {
+  position: absolute;
+  z-index: 3;
+  left: -2px;
+  right: -2px;
+  top: -7px;
+  height: 9px;
+  pointer-events: none;
+  background: #f7f3e8;
+  clip-path: polygon(0 42%, 3% 42%, 3% 10%, 8% 10%, 8% 47%, 15% 47%, 15% 19%, 24% 19%, 24% 52%, 33% 52%, 33% 13%, 40% 13%, 40% 46%, 51% 46%, 51% 20%, 60% 20%, 60% 49%, 67% 49%, 67% 8%, 75% 8%, 75% 44%, 84% 44%, 84% 17%, 93% 17%, 93% 48%, 100% 48%, 100% 100%, 0 100%);
+  box-shadow: 0 2px 0 rgba(169, 203, 212, 0.7);
+}
+
+.winter-member-card input {
+  color: #fffdf7 !important;
+}
+
+.winter-member-card input::placeholder {
+  color: rgba(255, 253, 247, 0.62) !important;
+}
+
+.winter-member-card button[class*="bg-white"] {
+  background: #f3cf68 !important;
+  color: #0b1911 !important;
+}
+
+.winter-member-card button:focus-visible,
+.winter-auth a:focus-visible {
+  outline: 2px solid #f3cf68;
+  outline-offset: 3px;
+}
+
+.winter-status-panel {
+  background: #103b29;
+  border: 1px solid #f3cf68;
+  border-bottom: 4px solid #7c1d2b;
+}
+
+.winter-background-card {
+  overflow: visible;
+  background: #0f3926;
+  border: 1px solid rgba(243, 207, 104, 0.55);
+  border-bottom: 4px solid #7c1d2b;
+  box-shadow: 10px 14px 20px rgba(0, 0, 0, 0.32);
+}
+
+.winter-background-card-red {
+  background: #6b1d2a;
+  border-bottom-color: #f3cf68;
+}
+
+.winter-background-card::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(247, 220, 132, 0.28);
+}
+
+.winter-background-card::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: -2px;
+  right: -2px;
+  top: -7px;
+  height: 9px;
+  background: #f7f3e8;
+  clip-path: polygon(0 42%, 3% 42%, 3% 10%, 8% 10%, 8% 47%, 15% 47%, 15% 19%, 24% 19%, 24% 52%, 33% 52%, 33% 13%, 40% 13%, 40% 46%, 51% 46%, 51% 20%, 60% 20%, 60% 49%, 67% 49%, 67% 8%, 75% 8%, 75% 44%, 84% 44%, 84% 17%, 93% 17%, 93% 48%, 100% 48%, 100% 100%, 0 100%);
+}
+
+@media (max-width: 1023px) {
+  .winter-auth-lantern .winter-scene,
+  .winter-auth-camp .winter-scene {
+    background-position: 62% center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-member-card {
+    transition: none !important;
+  }
+}
+
