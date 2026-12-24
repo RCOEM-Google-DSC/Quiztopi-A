@@ -61,7 +61,7 @@ export function UnderlineField({
     <div className="relative w-full group">
       <label
         htmlFor={id}
-        className="block font-mono text-[11px] uppercase tracking-wider text-white/50 mb-2 select-none"
+        className="font-pixel mb-2 block text-[12px] uppercase tracking-[0.14em] text-[#f7dc84] select-none"
       >
         {label}
       </label>
@@ -85,7 +85,7 @@ export function UnderlineField({
           autoFocus={autoFocus}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          className="w-full bg-transparent border-0 outline-none p-0 font-sans text-[20px] text-[#f2f0ea] placeholder:text-white/20 caret-[#4FB3D4] disabled:opacity-50"
+          className="w-full border-0 bg-transparent p-0 font-sans text-[18px] text-[#fffdf7] outline-none placeholder:text-[#fffdf7]/85 caret-[#f3cf68] disabled:opacity-50"
         />
 
         {rightSlot && (
@@ -99,13 +99,13 @@ export function UnderlineField({
           className={`absolute bottom-0 left-0 right-0 h-[1px] transition-colors duration-200 pointer-events-none ${
             error
               ? "bg-[#c46b6b]"
-              : "bg-[#f2f0ea]/[0.18] group-hover:bg-[#f2f0ea]/[0.35]"
+              : "bg-[#f7f3e8]/[0.18] group-hover:bg-[#f7f3e8]/[0.35]"
           }`}
         />
 
         <div
           aria-hidden="true"
-          className={`absolute bottom-0 left-0 right-0 h-[1px] bg-[#4FB3D4] origin-left transition-transform duration-350 ease-out pointer-events-none ${
+          className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#f3cf68] origin-left transition-transform duration-350 ease-out pointer-events-none ${
             isFocused && !error ? "scale-x-100" : "scale-x-0"
           }`}
         />

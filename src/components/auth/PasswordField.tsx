@@ -63,7 +63,7 @@ export function PasswordField({
       type="button"
       onClick={() => setShowPassword(!showPassword)}
       tabIndex={-1}
-      className="font-mono text-[10px] tracking-wider text-white/40 hover:text-white transition-colors focus:outline-none uppercase"
+      className="font-pixel text-[10px] tracking-wider text-[#f7f3e8]/70 hover:text-[#f3cf68] transition-colors focus:outline-none uppercase"
       aria-label={showPassword ? "Hide password" : "Show password"}
     >
       {showPassword ? "HIDE" : "SHOW"}
@@ -81,7 +81,7 @@ export function PasswordField({
             <div
               key={index}
               className={`w-[6px] h-[2px] transition-colors duration-150 ${
-                index < value.length ? "bg-[#4FB3D4]" : "bg-white/15"
+                index < value.length ? "bg-[#f3cf68]" : "bg-white/15"
               }`}
             />
           ))}

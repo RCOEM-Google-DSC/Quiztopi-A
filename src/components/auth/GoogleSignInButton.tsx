@@ -23,7 +23,7 @@ export function GoogleSignInButton({
       onClick={onClick}
       disabled={disabled || isPending}
       tabIndex={tabIndex}
-      className="group relative w-full h-12 bg-white/[0.04] hover:bg-white/[0.08] active:bg-white/[0.12] border border-white/15 hover:border-white/30 text-[#f2f0ea] font-mono text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center space-x-3 disabled:opacity-50 disabled:pointer-events-none select-none"
+      className="group relative w-full h-12 bg-[#0b2b1d]/80 hover:bg-[#17442d] active:bg-[#205538] border border-[#f3cf68]/40 hover:border-[#f3cf68]/70 text-[#f7f3e8] font-pixel text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center space-x-3 disabled:opacity-50 disabled:pointer-events-none select-none"
     >
       <svg
         width={16}

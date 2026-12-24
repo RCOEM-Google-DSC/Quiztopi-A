@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Headline } from "./Headline";
 import { MemberCard } from "./MemberCard";
-import { BackgroundCards } from "./BackgroundCards";
 import { sanitizeRedirectUrl } from "@/lib/auth/safeRedirect";
+import { PixelSnow } from "@/components/hero/PixelSnow";
 
 interface AuthSceneProps {
   initialFace: "signin" | "signup";
@@ -71,26 +71,24 @@ export function AuthScene({
   );
 
   return (
-    <div className="relative min-h-screen w-full bg-[#0a0a0a] text-[#f2f0ea] overflow-x-hidden flex flex-col justify-between selection:bg-[#4FB3D4] selection:text-black">
-      <motion.div
-        animate={{ opacity: isSuccess ? 0 : 1 }}
-        transition={{ duration: 0.7 }}
-        className="absolute inset-0 z-0 pointer-events-none overflow-hidden"
-      >
-        <BackgroundCards />
-      </motion.div>
-
-      <header className="w-full max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-8 sm:pt-10 flex items-center justify-between z-20">
+    <div
+      className={`winter-auth relative min-h-screen w-full overflow-x-hidden text-[#f7f3e8] selection:bg-[#f3cf68] selection:text-[#0b1911] flex flex-col justify-between ${
+        face === "signup" ? "winter-auth-camp" : "winter-auth-lantern"
+      }`}
+    >
+      <div className="winter-scene absolute inset-0 z-0 pointer-events-none" aria-hidden="true" />
+      <PixelSnow />
+      <header className="w-full max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-7 sm:pt-9 flex items-center justify-between z-20">
         <Link
           href="/"
           data-cursor="HOME"
-          className="flex items-center gap-2.5 group focus:outline-none focus:ring-1 focus:ring-[#4FB3D4] rounded-[8px] p-1 -ml-1 transition-opacity hover:opacity-80"
+          className="flex items-center gap-2.5 group focus:outline-none focus:ring-2 focus:ring-[#f3cf68] p-1 -ml-1 transition-opacity hover:opacity-80"
         >
-          <div className="w-6 h-6 rounded-[5px] bg-[#f2f0ea] text-[#0a0a0a] flex items-center justify-center font-mono font-bold text-[11px] shrink-0">
+          <div className="w-8 h-8 bg-metallic-gold border border-[#f7dc84] text-[#0b1911] flex items-center justify-center font-pixel font-bold text-[11px] shrink-0 shadow-[2px_2px_0_#7c1d2b]">
             QC
           </div>
-          <span className="font-mono text-sm tracking-widest uppercase text-[#f2f0ea]">
-            quizcraft
+          <span className="font-pixel text-base tracking-tight text-[#f7f3e8]">
+            Quiz<span className="text-[#f3cf68]">Craft</span>
           </span>
         </Link>
       </header>
@@ -104,11 +102,11 @@ export function AuthScene({
             role="status"
             className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center px-6"
           >
-            <div className="rounded-2xl border border-[#4FB3D4]/40 bg-[#121215]/95 px-6 py-4 text-center shadow-2xl backdrop-blur-md">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#4FB3D4]">
+            <div className="winter-status-panel px-6 py-4 text-center shadow-2xl">
+              <p className="font-pixel text-xs uppercase tracking-[0.16em] text-[#f3cf68]">
                 Signed in
               </p>
-              <p className="mt-1 text-sm text-[#f2f0ea]">
+              <p className="mt-1 text-sm text-[#f7f3e8]">
                 Opening your workspace…
               </p>
             </div>
@@ -141,10 +139,6 @@ export function AuthScene({
         </div>
       </main>
 
-      <footer className="w-full max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pb-6 sm:pb-8 flex items-center justify-between text-white/30 font-mono text-[10px] uppercase tracking-wider z-20">
-        <span>AUTHENTICATION PROTOCOL</span>
-        <span>256-BIT ENCRYPTION</span>
-      </footer>
     </div>
   );
 }
