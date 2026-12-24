@@ -70,9 +70,9 @@ export function TimelineScrubber({ total, index, seconds, onSelect, className = 
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className={`tape relative h-12 w-full touch-none select-none rounded-lg border border-white/10 bg-white/[0.02] my-3 flex items-center outline-none focus-visible:ring-1 focus-visible:ring-white/50 cursor-pointer ${className}`}
+      className={`tape relative h-12 w-full touch-none select-none rounded-none border border-[#f3cf68]/30 bg-[#0b1c13] shadow-[3px_3px_0_0_rgba(0,0,0,0.55)] my-3 flex items-center outline-none focus-visible:ring-1 focus-visible:ring-[#f3cf68]/60 cursor-pointer ${className}`}
     >
-      <div className="absolute inset-x-0 h-px bg-white/10" />
+      <div className="absolute inset-x-0 h-px bg-[#f3cf68]/20" />
 
       {Array.from({ length: total }).map((_, i) => {
         const leftPercent = ((i + 0.5) / Math.max(1, total)) * 100;
@@ -84,13 +84,13 @@ export function TimelineScrubber({ total, index, seconds, onSelect, className = 
             style={{ left: `${leftPercent}%` }}
           >
             <div
-              className={`w-1 rounded-full transition-all duration-200 ${
-                isCurrent ? "h-4 bg-white" : "h-2 bg-white/25"
+              className={`w-1 transition-all duration-200 ${
+                isCurrent ? "h-4 bg-[#f3cf68]" : "h-2 bg-[#f7f3e8]/30"
               }`}
             />
             <span
-              className={`text-[9px] font-mono mt-1 transition-opacity ${
-                isCurrent ? "text-white opacity-100 font-bold" : "text-white/40 opacity-60"
+              className={`text-[9px] font-pixel mt-1 transition-opacity ${
+                isCurrent ? "text-[#f3cf68] opacity-100 font-bold" : "text-[#f7f3e8]/45 opacity-60"
               }`}
             >
               Q{i + 1}
@@ -100,10 +100,10 @@ export function TimelineScrubber({ total, index, seconds, onSelect, className = 
       })}
 
       <div
-        className="absolute inset-y-0 w-px bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)] transition-[left] duration-200 pointer-events-none"
+        className="absolute inset-y-0 w-px bg-[#f7dc84] shadow-[0_0_10px_rgba(247,220,132,0.8)] transition-[left] duration-200 pointer-events-none"
         style={{ left: `${((index + 0.5) / Math.max(1, total)) * 100}%` }}
       >
-        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-mono font-bold tabular-nums text-black shadow-md whitespace-nowrap">
+        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-none border border-[#f7dc84]/85 bg-metallic-gold px-2.5 py-0.5 text-[10px] font-pixel font-bold tabular-nums text-[#0b1911] shadow-[2px_2px_0_0_rgba(0,0,0,0.6)] whitespace-nowrap">
           {formatTimer(seconds)}
         </span>
       </div>
