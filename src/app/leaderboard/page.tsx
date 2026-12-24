@@ -1,7 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import Link from "next/link";
+/* ------------------------------------------------------------------
+   LEADERBOARD — christmas-pixel design. Live data only: uses
+   fetchLeaderboard() + the signed-in user when Supabase is configured.
+   Data layer untouched; nothing hampers real data.
+------------------------------------------------------------------- */
+
+import { useEffect, useState } from "react";
 import {
   LeaderboardEntry,
   LeaderboardRange,
@@ -9,88 +14,36 @@ import {
 } from "@/lib/leaderboard";
 import { createClient } from "@/lib/supabase/client";
 import { FloatingHeader } from "@/components/FloatingHeader";
-import { RangeTabs } from "@/components/leaderboard/RangeTabs";
-import { LeaderboardRow } from "@/components/leaderboard/LeaderboardRow";
-import { YouFloatingPill } from "@/components/leaderboard/YouFloatingPill";
+import { PixelSnow } from "@/components/hero/PixelSnow";
+
+const RANGES: { id: LeaderboardRange; label: string }[] = [
+  { id: "today", label: "Today" },
+  { id: "week", label: "Week" },
+  { id: "all", label: "All time" },
+];
 
 export default function LeaderboardPage() {
   const [range, setRange] = useState<LeaderboardRange>("all");
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [mounted, setMounted] = useState(false);
-  const [hoveredUserId, setHoveredUserId] = useState<string | null>(null);
-  const [livePulseId, setLivePulseId] = useState<string | null>(null);
-  const [rankDeltas, setRankDeltas] = useState<Record<string, number>>({});
-  const [secondsAgo, setSecondsAgo] = useState(0);
-  const [userRowOffscreen, setUserRowOffscreen] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [realtimeLive, setRealtimeLive] = useState(false);
-
-  const rowElements = useRef<Map<string, HTMLDivElement>>(new Map());
-  const rowPositions = useRef<Map<string, number>>(new Map());
-  const rafScrollId = useRef<number | null>(null);
-  const rangeRef = useRef<LeaderboardRange>(range);
-  const entriesRef = useRef<LeaderboardEntry[]>(entries);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    rangeRef.current = range;
-  }, [range]);
+    let active = true;
 
-  useEffect(() => {
-    entriesRef.current = entries;
-  }, [entries]);
+    setLoading(true);
+    fetchLeaderboard(range)
+      .then((data) => {
+        if (!active) return;
+        setEntries(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setEntries([]);
+        setLoading(false);
+      });
 
-  const loadData = useCallback(async (selectedRange: LeaderboardRange, silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const prevRanks = new Map(entriesRef.current.map((e) => [e.user_id, e.rank]));
-      const data = await fetchLeaderboard(selectedRange);
-
-      if (silent) {
-        const prevPositions = new Map<string, number>();
-        rowElements.current.forEach((el, id) => {
-          prevPositions.set(id, el.getBoundingClientRect().top);
-        });
-        rowPositions.current = prevPositions;
-
-        const newDeltas: Record<string, number> = {};
-        data.forEach((entry) => {
-          const oldRank = prevRanks.get(entry.user_id);
-          if (oldRank !== undefined && oldRank !== entry.rank) {
-            newDeltas[entry.user_id] = oldRank - entry.rank;
-          }
-        });
-        if (Object.keys(newDeltas).length > 0) {
-          setRankDeltas(newDeltas);
-        }
-      }
-
-      setEntries(data);
-      setSecondsAgo(0);
-    } catch {
-      if (!silent) setEntries([]);
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setMounted(true), 40);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    loadData(range);
-  }, [range, loadData]);
-
-  useEffect(() => {
-    const ticker = setInterval(() => {
-      setSecondsAgo((s) => s + 1);
-    }, 1000);
-    return () => clearInterval(ticker);
-  }, []);
-
-  useEffect(() => {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const isConfigured =
       supabaseUrl &&
@@ -99,275 +52,231 @@ export default function LeaderboardPage() {
 
     if (isConfigured) {
       const supabase = createClient();
-      supabase.auth.getUser().then(({ data }) => {
-        setCurrentUserId(data?.user?.id ?? null);
-      });
-
-      const channel = supabase
-        .channel("ledger-feed")
-        .on(
-          "postgres_changes",
-          { event: "INSERT", schema: "public", table: "quiz_attempts" },
-          (payload) => {
-            const newAttempt = payload.new as { user_id?: string };
-            if (newAttempt?.user_id) {
-              setLivePulseId(newAttempt.user_id);
-              setTimeout(() => setLivePulseId(null), 1400);
-            }
-            // Refetch authoritative rankings so new players appear and retake
-            // best-attempt-per-quiz math stays exact for the active timeframe.
-            loadData(rangeRef.current, true);
-          }
-        )
-        .subscribe((status) => {
-          setRealtimeLive(status === "SUBSCRIBED");
-        });
-
-      const pollInterval = setInterval(() => {
-        if (document.hidden) return;
-        loadData(rangeRef.current, true);
-      }, 15000);
-
-      return () => {
-        clearInterval(pollInterval);
-        supabase.removeChannel(channel);
-        setRealtimeLive(false);
-      };
-    } else {
-      const interval = setInterval(() => {
-        if (document.hidden) return;
-
-        setEntries((prev) => {
-          if (prev.length < 4) return prev;
-
-          const prevPositions = new Map<string, number>();
-          rowElements.current.forEach((el, id) => {
-            prevPositions.set(id, el.getBoundingClientRect().top);
-          });
-          rowPositions.current = prevPositions;
-
-          const eligibleIndices = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter(
-            (i) => i < prev.length
-          );
-          const randIdx = eligibleIndices[Math.floor(Math.random() * eligibleIndices.length)];
-          const target = prev[randIdx];
-          const gain = [120, 160, 200, 240][Math.floor(Math.random() * 4)];
-
-          setLivePulseId(target.user_id);
-          setTimeout(() => setLivePulseId(null), 1200);
-
-          const updated = prev.map((item, idx) => {
-            if (idx === randIdx) {
-              return {
-                ...item,
-                total_xp: item.total_xp + gain,
-                quizzes_taken: item.quizzes_taken + 1,
-              };
-            }
-            return item;
-          });
-
-          updated.sort((a, b) => {
-            if (b.total_xp !== a.total_xp) {
-              return b.total_xp - a.total_xp;
-            }
-            return b.accuracy - a.accuracy;
-          });
-
-          const newDeltas: Record<string, number> = {};
-          const reRanked = updated.map((entry, idx) => {
-            const newRank = idx + 1;
-            newDeltas[entry.user_id] = entry.rank - newRank;
-            return {
-              ...entry,
-              rank: newRank,
-            };
-          });
-
-          setRankDeltas(newDeltas);
-          setSecondsAgo(0);
-          return reRanked;
-        });
-      }, 5500);
-
-      return () => clearInterval(interval);
+      supabase.auth
+        .getUser()
+        .then(({ data }) => {
+          if (active) setCurrentUserId(data?.user?.id ?? null);
+        })
+        .catch(() => {});
     }
-  }, [loadData]);
-
-  const updateScrollLens = useCallback(() => {
-    const center = window.innerHeight / 2;
-    const maxDist = window.innerHeight * 0.8;
-
-    rowElements.current.forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      const rowCenter = rect.top + rect.height / 2;
-      const dist = Math.abs(center - rowCenter);
-      const factor = Math.min(1, dist / maxDist);
-      el.style.opacity = (1 - factor * 0.55).toFixed(2);
-    });
-
-    if (currentUserId) {
-      const myEl = rowElements.current.get(currentUserId);
-      if (myEl) {
-        const r = myEl.getBoundingClientRect();
-        const isOff = r.bottom < 80 || r.top > window.innerHeight - 60;
-        setUserRowOffscreen((prev) => (prev !== isOff ? isOff : prev));
-      } else {
-        setUserRowOffscreen(false);
-      }
-    } else {
-      setUserRowOffscreen(false);
-    }
-  }, [currentUserId]);
-
-  useEffect(() => {
-    const onScroll = () => {
-      if (rafScrollId.current !== null) return;
-      rafScrollId.current = requestAnimationFrame(() => {
-        updateScrollLens();
-        rafScrollId.current = null;
-      });
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    updateScrollLens();
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (rafScrollId.current !== null) {
-        cancelAnimationFrame(rafScrollId.current);
-      }
+      active = false;
     };
-  }, [entries, updateScrollLens]);
+  }, [range]);
 
-  useLayoutEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      rowPositions.current.clear();
-      return;
-    }
-
-    const prevPositions = rowPositions.current;
-    if (prevPositions.size === 0) return;
-
-    rowElements.current.forEach((el, id) => {
-      const prevTop = prevPositions.get(id);
-      if (prevTop === undefined) return;
-
-      const currentTop = el.getBoundingClientRect().top;
-      const deltaY = prevTop - currentTop;
-
-      if (deltaY !== 0) {
-        el.style.transform = `translate3d(0, ${deltaY}px, 0)`;
-        el.style.transition = "none";
-
-        requestAnimationFrame(() => {
-          el.style.transition = "transform 900ms cubic-bezier(0.22, 1, 0.36, 1)";
-          el.style.transform = "translate3d(0, 0, 0)";
-        });
-      }
-    });
-
-    rowPositions.current.clear();
-  }, [entries]);
-
-  const handleRangeChange = (newRange: LeaderboardRange) => {
-    if (newRange === range) return;
-
-    const prevPositions = new Map<string, number>();
-    rowElements.current.forEach((el, id) => {
-      prevPositions.set(id, el.getBoundingClientRect().top);
-    });
-    rowPositions.current = prevPositions;
-
-    setRange(newRange);
-  };
-
-  const handleScrollToMyRow = () => {
-    if (!currentUserId) return;
-    const el = rowElements.current.get(currentUserId);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  };
-
-  const currentUserEntry = entries.find((e) => e.user_id === currentUserId) || null;
+  const you = entries.find((e) => e.user_id === currentUserId) ?? null;
+  const stats = [
+    {
+      label: "Your rank",
+      value: you ? `#${you.rank}` : "—",
+      chip: "bg-[#46151d]",
+    },
+    {
+      label: range === "today" ? "XP today" : range === "week" ? "XP this week" : "Total XP",
+      value: you ? you.total_xp.toLocaleString() : "—",
+      chip: "bg-metallic-gold",
+    },
+    {
+      label: "Quizzes played",
+      value: you ? String(you.quizzes_taken) : "—",
+      chip: "bg-[#0c1b14]",
+    },
+    {
+      label: range === "all" ? "Best streak" : "Day streak",
+      value: you ? String(you.streak ?? 0) : "—",
+      chip: "bg-[#46151d]",
+    },
+  ];
 
   return (
-    <main
-      className="relative min-h-screen w-full bg-[var(--bg)] text-[var(--fg)] selection:bg-[#c9893a]/30 selection:text-[var(--fg)] font-sans antialiased pb-32"
-    >
+    <main className="relative min-h-screen w-full overflow-x-hidden bg-[#07130d] font-pixel text-[#f7f3e8]">
       <FloatingHeader />
-      <div className="mx-auto w-full max-w-4xl px-6 sm:px-12 lg:px-16 pt-28 sm:pt-32">
-        <header className="flex items-center justify-between border-b border-[var(--fg)]/[0.12] pb-3 text-xs font-mono tracking-wider text-[var(--fg)]/50 uppercase select-none">
-          <span className="inline-flex items-center gap-2">
-            <span>Leaderboard</span>
-            {realtimeLive && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-500">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live
-              </span>
-            )}
-          </span>
-          <span className="tabular-nums">updated {secondsAgo}s ago</span>
-        </header>
+      <PixelSnow />
 
-        <nav aria-label="Timeframe" className="mt-8">
-          <RangeTabs
-            value={range}
-            onChange={handleRangeChange}
-            disabled={loading}
-          />
-        </nav>
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[620px] overflow-hidden" aria-hidden="true">
+        <img
+          src="/images/christmas-leaderboard-bg.jpg"
+          alt=""
+          className="h-full w-full object-cover object-center opacity-30"
+          style={{ imageRendering: "pixelated" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#07130d]/85 via-[#07130d]/65 to-[#07130d]" />
+      </div>
 
-        <section aria-label="Rankings ledger" className="mt-12 w-full">
-          {loading && entries.length === 0 ? (
-            <div className="py-16 text-center font-mono text-xs text-[var(--fg)]/45">
+      <style>{`
+        @keyframes lb-deal-in {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .lb-deal-in { animation: lb-deal-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+        @media (prefers-reduced-motion: reduce) {
+          .lb-deal-in { animation: none; }
+        }
+      `}</style>
+
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-24 pt-32 sm:px-10 sm:pt-36">
+        {/* ---------- header ---------- */}
+        <section className="flex flex-col gap-6 border-b border-[#f3cf68]/25 pb-8 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.28em] text-[#f3cf68]/85">
+              Global rankings · Season 01
+            </p>
+            <h1 className="mt-3 font-pixel-display text-[clamp(2.6rem,7vw,5.2rem)] font-semibold leading-[0.9] tracking-tight text-[#f7f3e8] drop-shadow-[3px_3px_0_rgba(0,0,0,0.55)]">
+              Leaderboard
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {RANGES.map((r) => (
+              <button
+                key={r.id}
+                onClick={() => setRange(r.id)}
+                data-snow-surface
+                aria-pressed={range === r.id}
+                className={`rounded-none border px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${
+                  range === r.id
+                    ? "border-[#f7dc84]/85 bg-metallic-gold text-[#0b1911] shadow-[3px_3px_0_0_#46151d]"
+                    : "border-[#f3cf68]/35 bg-[#0b1c13] text-[#f7f3e8]/85 shadow-[3px_3px_0_0_rgba(0,0,0,0.55)] hover:border-[#f7dc84]/70 hover:text-white"
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------- stats ---------- */}
+        <section className="mt-6 grid grid-cols-4 gap-2 sm:gap-3">
+          {stats.map((s) => (
+            <div
+              key={s.label}
+              className="rounded-none border border-[#f3cf68]/35 bg-[#112a1d] px-3 py-2.5 shadow-[3px_3px_0_0_rgba(0,0,0,0.6)] sm:px-4 sm:py-3"
+            >
+              <div className="flex items-center gap-1.5">
+                <span className={`inline-block h-2 w-2 shrink-0 rounded-none border border-[#f3cf68]/50 ${s.chip}`} aria-hidden="true" />
+                <p className="truncate text-[8px] uppercase tracking-[0.14em] text-[#f7f3e8]/55">{s.label}</p>
+              </div>
+              <p className="mt-1.5 text-base font-semibold tracking-tight text-[#f3cf68] sm:text-lg">{s.value}</p>
+            </div>
+          ))}
+        </section>
+
+        {/* ---------- the list (top 3 lives here) ---------- */}
+        <section className="mt-8 rounded-none border border-[#f3cf68]/30 bg-[#0b1c13] p-4 shadow-[6px_6px_0_0_rgba(0,0,0,0.6)] sm:p-6">
+          <div className="flex items-center justify-between border-b border-[#f3cf68]/20 px-1 pb-3">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#f3cf68]/80">
+              {range === "today" ? "Today" : range === "week" ? "This week" : "All time"} · top players
+            </p>
+            <p className="hidden text-[9px] uppercase tracking-[0.18em] text-[#f7f3e8]/45 sm:block">
+              rank · player · xp
+            </p>
+          </div>
+
+          {loading ? (
+            <div className="py-16 text-center text-[11px] uppercase tracking-[0.18em] text-[#f7f3e8]/50">
               Loading rankings…
             </div>
           ) : entries.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--fg)]/10 px-6 py-16 text-center">
-              <p className="font-mono text-xs text-[var(--fg)]/55">
+            <div className="py-16 text-center">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-[#f7f3e8]/55">
                 No ranked players for this timeframe yet.
               </p>
-              <Link
-                href="/quizzes"
-                className="mt-4 inline-flex items-center rounded-full border border-[var(--fg)]/20 px-4 py-2 text-xs font-mono text-[var(--fg)]/80 hover:border-[var(--fg)]/40 hover:text-[var(--fg)] transition-colors"
-              >
-                Take a quiz to claim #1 →
-              </Link>
             </div>
           ) : (
-            entries.map((entry, index) => (
-              <LeaderboardRow
-                key={entry.user_id}
-                ref={(node) => {
-                  if (node) rowElements.current.set(entry.user_id, node);
-                  else rowElements.current.delete(entry.user_id);
-                }}
-                entry={entry}
-                index={index}
-                isCurrentUser={entry.user_id === currentUserId}
-                isAnyHovered={hoveredUserId !== null}
-                isHovered={hoveredUserId === entry.user_id}
-                mounted={mounted}
-                rankDelta={rankDeltas[entry.user_id] ?? 0}
-                hasLivePulse={livePulseId === entry.user_id}
-                onHoverStart={() => setHoveredUserId(entry.user_id)}
-                onHoverEnd={() => setHoveredUserId(null)}
-              />
-            ))
+            <ol className="mt-4 flex flex-col gap-2.5">
+              {entries.map((row, i) => {
+                const isYou = row.user_id === currentUserId;
+                const delta = (row.previous_rank ?? row.rank) - row.rank;
+                return (
+                  <li
+                    key={row.user_id}
+                    className={`lb-deal-in flex items-center gap-4 rounded-none border px-3.5 py-3 transition active:translate-x-[2px] active:translate-y-[2px] sm:px-4 ${
+                      isYou
+                        ? "border-[#f3cf68] bg-[#46151d] shadow-[3px_3px_0_0_#f3cf68]"
+                        : row.rank <= 3
+                          ? "border-2 border-[#f7dc84]/60 bg-[#112a1d] shadow-[3px_3px_0_0_rgba(0,0,0,0.6)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#f7dc84] hover:shadow-[5px_5px_0_0_rgba(0,0,0,0.65)]"
+                          : "border-[#f3cf68]/20 bg-[#112a1d] shadow-[3px_3px_0_0_rgba(0,0,0,0.5)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#f7dc84]/70 hover:shadow-[5px_5px_0_0_rgba(0,0,0,0.6)]"
+                    }`}
+                    style={{ animationDelay: `${Math.min(i * 35, 480)}ms` }}
+                  >
+                    {/* rank chip */}
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-none border text-sm font-bold ${
+                        row.rank === 1
+                          ? "border-[#f7dc84] bg-metallic-gold text-[#0b1911]"
+                          : row.rank === 2
+                            ? "border-[#f3cf68]/60 bg-[#46151d] text-[#f7dc84]"
+                            : row.rank === 3
+                              ? "border-[#f3cf68]/60 bg-[#0c1b14] text-[#f7dc84]"
+                              : "border-[#f3cf68]/25 bg-[#07130d] text-[#f3cf68]/85"
+                      }`}
+                    >
+                      {row.rank}
+                    </span>
+
+                    {/* avatar */}
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-none border text-xs font-bold ${
+                        isYou
+                          ? "border-[#f3cf68] bg-[#0c1b14] text-[#f3cf68]"
+                          : "border-[#f3cf68]/35 bg-[#0c1b14] text-[#f7f3e8]/90"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {row.username.slice(0, 2).toUpperCase()}
+                    </span>
+
+                    {/* name + meta */}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                        <span className={`truncate text-sm font-semibold tracking-[0.04em] ${isYou ? "text-[#f3cf68]" : "text-[#f7f3e8]"}`}>
+                          {row.username}
+                        </span>
+                        {isYou && (
+                          <span className="rounded-none border border-[#f7dc84]/85 bg-metallic-gold px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.16em] text-[#0b1911]">
+                            You
+                          </span>
+                        )}
+                        {row.streak ? (
+                          <span className="border border-[#f3cf68]/30 px-1.5 py-0.5 text-[8px] uppercase tracking-[0.14em] text-[#f7dc84]/90">
+                            {row.streak} day streak
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-1 truncate text-[9px] uppercase tracking-[0.18em] text-[#f7f3e8]/50">
+                        {row.best_category ?? "—"} · {row.quizzes_taken} quizzes · {row.accuracy}% acc
+                      </p>
+                    </div>
+
+                    {/* movement */}
+                    <span
+                      className={`hidden w-10 shrink-0 text-right text-[10px] font-semibold tracking-[0.08em] sm:block ${
+                        delta > 0 ? "text-[#f7dc84]" : delta < 0 ? "text-[#f7f3e8]/45" : "text-[#f7f3e8]/30"
+                      }`}
+                      title={delta !== 0 ? `${Math.abs(delta)} place${Math.abs(delta) > 1 ? "s" : ""} ${delta > 0 ? "up" : "down"} vs last ranking` : "no change"}
+                    >
+                      {delta > 0 ? `▲${delta}` : delta < 0 ? `▼${Math.abs(delta)}` : "—"}
+                    </span>
+
+                    {/* xp */}
+                    <div className="shrink-0 text-right">
+                      <p className={`text-base font-semibold tracking-tight ${isYou ? "text-[#f3cf68]" : "text-[#f3cf68]/95"}`}>
+                        {row.total_xp.toLocaleString()}
+                      </p>
+                      <p className="text-[8px] uppercase tracking-[0.18em] text-[#f7f3e8]/45">xp</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
           )}
+
+          <p className="mt-6 border-t border-[#f3cf68]/15 px-1 pt-4 text-center text-[9px] uppercase tracking-[0.18em] text-[#f7f3e8]/40">
+            Classification is server-computed · client-reported times never affect scores
+          </p>
         </section>
       </div>
-
-      <YouFloatingPill
-        rank={currentUserEntry ? currentUserEntry.rank : null}
-        totalXp={currentUserEntry ? currentUserEntry.total_xp : null}
-        isVisible={Boolean(currentUserEntry) && userRowOffscreen}
-        onClick={handleScrollToMyRow}
-      />
     </main>
   );
 }

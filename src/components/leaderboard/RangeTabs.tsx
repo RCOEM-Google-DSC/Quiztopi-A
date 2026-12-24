@@ -63,10 +63,10 @@ export function RangeTabs({ value, onChange, disabled = false }: RangeTabsProps)
       ref={containerRef}
       role="tablist"
       aria-label="Leaderboard timeframe"
-      className="relative inline-flex items-center gap-6 sm:gap-8 pb-1"
+      className="relative inline-flex items-center gap-2.5 sm:gap-3 pb-1"
     >
       <div
-        className="pointer-events-none absolute bottom-0 h-[1px] bg-[var(--fg)] transition-[transform,width] duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        className="pointer-events-none absolute bottom-0 h-[2px] bg-[#f3cf68] transition-[transform,width] duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         style={{
           transform: `translate3d(${lineStyle.left}px, 0, 0)`,
           width: `${lineStyle.width}px`,
@@ -87,10 +87,11 @@ export function RangeTabs({ value, onChange, disabled = false }: RangeTabsProps)
             disabled={disabled}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`relative py-1 text-xs sm:text-sm font-mono tracking-wide transition-colors duration-300 outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]/40 ${
+            data-snow-surface
+            className={`relative rounded-none border px-4 py-2.5 text-[10px] font-pixel font-semibold uppercase tracking-[0.14em] transition-all duration-300 outline-none focus-visible:ring-1 focus-visible:ring-[#f3cf68]/50 ${
               isActive
-                ? "text-[var(--fg)]"
-                : "text-[var(--fg)]/40 hover:text-[var(--fg)]/75"
+                ? "border-[#f7dc84]/85 bg-metallic-gold text-[#0b1911] shadow-[3px_3px_0_0_#46151d]"
+                : "border-[#f3cf68]/35 bg-[#0b1c13] text-[#f7f3e8]/85 shadow-[3px_3px_0_0_rgba(0,0,0,0.55)] hover:border-[#f7dc84]/70 hover:text-white"
             } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
           >
             {tab.label}

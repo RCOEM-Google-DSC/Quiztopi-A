@@ -60,7 +60,10 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
     fetch("/api/quizzes")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!active || !Array.isArray(data?.quizzes)) return;
+        if (!active) return;
+        if (!Array.isArray(data?.quizzes)) {
+          return;
+        }
         const mapped: Quiz[] = data.quizzes.map(
           (
             row: {
@@ -96,7 +99,9 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
         );
         setDbQuizzes(mapped);
       })
-      .catch(() => {});
+      .catch(() => {
+        // Quizzes API unavailable — keep catalog clean.
+      });
     return () => {
       active = false;
     };
@@ -239,7 +244,7 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
 
         <div className="mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <div className="relative">
+            <div className="relative" data-snow-surface>
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#f3cf68]/70 pointer-events-none" />
               <input
                 value={searchQuery}
@@ -247,26 +252,6 @@ export function InteractiveBookshelf({ onSelectBook }: Props) {
                 placeholder="Search quizzes..."
                 className="font-pixel w-56 sm:w-64 rounded-none border border-[#f3cf68]/35 bg-[#0b1c13] pl-9 pr-4 py-2 text-xs text-[#f7f3e8] placeholder:text-[#f7f3e8]/45 outline-none focus:border-[#f7dc84] transition-colors"
               />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              {categories.map((cat) => {
-                const isActive = selectedCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`font-pixel rounded-none border px-3.5 py-2 text-[11px] uppercase tracking-wider transition-colors ${
-                      isActive
-                        ? "border-[#f7dc84]/85 bg-metallic-gold text-[#0b1911] font-semibold shadow-[2px_2px_0_0_#7c1d2b]"
-                        : "border-[#f3cf68]/20 bg-[#0b1c13]/80 text-[#f7f3e8]/70 hover:border-[#f3cf68]/50 hover:text-white"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
             </div>
           </div>
 

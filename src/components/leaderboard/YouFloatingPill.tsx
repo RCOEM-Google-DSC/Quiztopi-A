@@ -28,7 +28,7 @@ export function YouFloatingPill({
         type="button"
         onClick={onClick}
         data-cursor="SCROLL"
-        className="inline-flex items-center gap-2 rounded-full border border-[#c9893a]/50 bg-[var(--bg)]/95 px-4 py-2 text-xs font-mono text-[var(--fg)] backdrop-blur-md transition-colors duration-300 hover:border-[#c9893a] hover:bg-[#c9893a]/15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#c9893a] shadow-[0_8px_30px_rgba(0,0,0,0.35)]"
+        className="inline-flex items-center gap-2 rounded-none border-2 border-[#f3cf68] bg-[#46151d] px-4 py-2.5 text-[10px] font-pixel uppercase tracking-[0.14em] text-[#f3cf68] backdrop-blur-md transition-colors duration-300 hover:border-[#f7dc84] hover:bg-[#46151d] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f7dc84] shadow-[3px_3px_0_0_rgba(0,0,0,0.6)]"
       >
         <span>
           Your rank: #{rank}
@@ -36,7 +36,7 @@ export function YouFloatingPill({
             ? ` · ${totalXp.toLocaleString()} XP`
             : ""}
         </span>
-        <span className="text-[11px] text-[#c9893a]">↑</span>
+        <span className="text-[11px] text-[#f7dc84]">↑</span>
       </button>
     </div>
   );
