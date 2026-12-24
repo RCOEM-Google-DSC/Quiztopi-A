@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import {
   LeaderboardEntry,
   LeaderboardRange,
@@ -13,20 +12,6 @@ import { FloatingHeader } from "@/components/FloatingHeader";
 import { RangeTabs } from "@/components/leaderboard/RangeTabs";
 import { LeaderboardRow } from "@/components/leaderboard/LeaderboardRow";
 import { YouFloatingPill } from "@/components/leaderboard/YouFloatingPill";
-
-const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-instrument",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
 
 export default function LeaderboardPage() {
   const [range, setRange] = useState<LeaderboardRange>("all");
@@ -311,7 +296,7 @@ export default function LeaderboardPage() {
 
   return (
     <main
-      className={`${instrumentSans.variable} ${jetbrainsMono.variable} relative min-h-screen w-full bg-[var(--bg)] text-[var(--fg)] selection:bg-[#c9893a]/30 selection:text-[var(--fg)] font-sans antialiased pb-32`}
+      className="relative min-h-screen w-full bg-[var(--bg)] text-[var(--fg)] selection:bg-[#c9893a]/30 selection:text-[var(--fg)] font-sans antialiased pb-32"
     >
       <FloatingHeader />
       <div className="mx-auto w-full max-w-4xl px-6 sm:px-12 lg:px-16 pt-28 sm:pt-32">
