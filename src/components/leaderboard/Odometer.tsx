@@ -36,7 +36,7 @@ function OdometerDigit({ digit }: { digit: string }) {
         {DIGITS.map((d) => (
           <span
             key={d}
-            className="flex items-center justify-center font-mono"
+            className="flex items-center justify-center font-pixel"
             style={{ height: "1em" }}
           >
             {d}
@@ -56,7 +56,7 @@ export const Odometer = memo(function Odometer({
   const chars = formatted.split("");
 
   return (
-    <span className={`inline-flex items-baseline font-mono tracking-tight tabular-nums select-none ${className}`}>
+    <span className={`inline-flex items-baseline font-pixel tracking-tight tabular-nums select-none ${className}`}>
       {chars.map((char, index) => (
         <OdometerDigit key={`${chars.length - index}-${char}`} digit={char} />
       ))}

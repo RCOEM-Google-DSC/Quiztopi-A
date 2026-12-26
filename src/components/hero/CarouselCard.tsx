@@ -170,7 +170,7 @@ export function CarouselCard({ card }: CarouselCardProps) {
                 onClick={() => setIsFlipped(false)}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
-                className={`card-face card-back absolute inset-0 w-full h-full flex flex-col justify-between rounded-none p-3.5 overflow-hidden border border-[#f3cf68]/50 bg-[#0b1c13] text-[#f7f3e8] cursor-pointer transition-shadow duration-300 ${
+                className={`card-face card-back absolute inset-0 w-full h-full flex flex-col justify-between rounded-none p-3.5 overflow-hidden border border-[#f3cf68]/50 ${card.bgClass} ${card.textClass} cursor-pointer transition-shadow duration-300 ${
                   isFlipped ? "pointer-events-auto" : "pointer-events-none"
                 }`}
                 style={{
@@ -182,7 +182,7 @@ export function CarouselCard({ card }: CarouselCardProps) {
                 data-cursor="BACK"
               >
                 <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                  <span className="font-pixel text-[9px] uppercase tracking-wider text-[#f7dc84] font-bold">
+                  <span className={`font-pixel text-[9px] uppercase tracking-wider ${isLightCard ? "text-[#12090c]" : "text-[#f7dc84]"} font-bold`}>
                     {card.title} · {card.badge}
                   </span>
                   <button
@@ -191,7 +191,7 @@ export function CarouselCard({ card }: CarouselCardProps) {
                       e.stopPropagation();
                       setIsFlipped(false);
                     }}
-                    className="text-white/60 hover:text-white transition-colors p-0.5 cursor-pointer"
+                    className={`${isLightCard ? "text-[#12090c]/60 hover:text-[#12090c]" : "text-white/60 hover:text-white"} transition-colors p-0.5 cursor-pointer`}
                     aria-label="Flip back"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
@@ -199,22 +199,22 @@ export function CarouselCard({ card }: CarouselCardProps) {
                 </div>
 
                 <div className="my-auto py-1">
-                  <div className="font-pixel text-[8px] uppercase tracking-wider text-white/45 mb-1.5">
+                  <div className={`font-pixel text-[8px] uppercase tracking-wider ${isLightCard ? "text-[#12090c]/55" : "text-white/45"} mb-1.5`}>
                     {card.subtitle}
                   </div>
-                  <p className="text-[10px] sm:text-[11px] leading-relaxed text-white/85">
+                  <p className={`text-[10px] sm:text-[11px] leading-relaxed ${isLightCard ? "text-[#12090c]/85" : "text-white/85"}`}>
                     {card.description}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-white/10 pt-2 text-[8px] font-pixel text-white/60">
+                <div className={`flex items-center justify-between border-t pt-2 text-[8px] font-pixel ${isLightCard ? "border-[#12090c]/15 text-[#12090c]/65" : "border-white/10 text-white/60"}`}>
                   <span>
                     {card.vol} · {card.xp} XP
                   </span>
                   <Link
                     href={card.href}
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-0.5 text-[#f7dc84] hover:text-[#f4efe6] transition-colors"
+                    className={`inline-flex items-center gap-0.5 transition-colors ${isLightCard ? "text-[#12090c] hover:text-[#12090c]/70" : "text-[#f7dc84] hover:text-[#f4efe6]"}`}
                   >
                     <span>Explore</span>
                     <ArrowUpRight className="h-2.5 w-2.5" />

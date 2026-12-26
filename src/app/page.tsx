@@ -2,12 +2,11 @@
 
 import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { HeroIntro } from "@/components/hero/HeroIntro";
 import { Headline } from "@/components/hero/Headline";
 import { CursorSpotlight } from "@/components/hero/CursorSpotlight";
 import { FloatingHeader } from "@/components/FloatingHeader";
-import { LandingSections } from "@/components/hero/LandingSections";
 import { PixelMoon } from "@/components/hero/PixelMoon";
 import { PixelSnow } from "@/components/hero/PixelSnow";
 import { shouldPlayCarouselIntro } from "@/lib/carousel-intro";
@@ -58,27 +57,11 @@ export default function Home() {
                 <span>Explore quizzes</span>
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
-              <Link
-                href="/login"
-                data-snow-surface
-                className="font-pixel inline-flex items-center gap-2 rounded-none border border-[#a32b3e]/75 bg-[#7c1d2b]/90 px-4 py-2.5 text-xs font-medium uppercase tracking-[0.08em] text-[#f7f3e8] shadow-[3px_3px_0_0_rgba(0,0,0,0.65)] transition hover:border-[#f3cf68]/70 hover:bg-[#8e2233] hover:text-white active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-              >
-                Sign in
-              </Link>
-            </div>
 
-            <a
-              href="#about"
-              className="font-pixel hidden sm:inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[#f3cf68]/85 transition hover:text-[#f7dc84]"
-            >
-              <span>Scroll to explore</span>
-              <ArrowDown className="h-3.5 w-3.5" />
-            </a>
+            </div>
           </div>
         </div>
       </section>
-
-      <LandingSections />
     </main>
   );
 }

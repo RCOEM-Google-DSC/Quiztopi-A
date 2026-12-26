@@ -74,7 +74,17 @@ export default function QuizzesPage() {
       <PixelSnow />
       <FloatingHeader />
 
-      <div id="shelf-section">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[560px] overflow-hidden" aria-hidden="true">
+        <img
+          src="/images/christmas-quiz-bg.jpg?v=3"
+          alt=""
+          className="h-full w-full object-cover object-center opacity-50"
+          style={{ imageRendering: "pixelated" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#07130d]/55 via-[#07130d]/45 to-[#07130d]" />
+      </div>
+
+      <div id="shelf-section" className="relative z-10">
         <InteractiveBookshelf onSelectBook={handleSelectBook} />
       </div>
 
